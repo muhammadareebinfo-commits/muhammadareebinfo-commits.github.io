@@ -1,0 +1,6 @@
+# ViewCraft by Areeb Digitals
+# After deploying on your real domain, replace the placeholder below and uncomment.
+User-agent: *
+Allow: /
+
+Sitemap: https://muhammadareebinfo-commits.github.io/sitemap.xml
