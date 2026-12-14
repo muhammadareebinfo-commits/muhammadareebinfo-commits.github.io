@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PocketView v2.0.1 — Mobile Viewer &amp; Exact Landing Page Downloader</title>
+<title>PocketView v2.0.2 — Mobile Viewer &amp; Exact Landing Page Downloader</title>
 <meta name="description" content="Preview any site in a phone frame, then download the landing page exactly as rendered: install-ready ZIP or single-file HTML. Localhost supported. Free, no sign-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
@@ -69,7 +69,7 @@ summary{cursor:pointer;padding:4px 0}
 <body>
 <div class="app">
   <aside class="panel">
-    <h1>Pocket<span>View</span><span class="ver">v2.0.1</span></h1>
+    <h1>Pocket<span>View</span><span class="ver">v2.0.2</span></h1>
     <p class="sub">Preview any site in a real phone frame, then download the landing page <b style="color:var(--tx)">exactly as rendered</b> — install-ready ZIP or one single HTML file. Localhost works too.</p>
 
     <label for="url">Website URL</label>
@@ -291,7 +291,7 @@ function installFiles(host,sourceUrl){
 "server.js":serverJs(),
 "START-WINDOWS.bat":"@echo off\r\ncd /d %~dp0\r\nwhere node >nul 2>nul\r\nif %errorlevel%==0 (\r\n  start \"\" http://localhost:8080\r\n  node server.js\r\n) else (\r\n  echo Node.js not found. Trying Python...\r\n  start \"\" http://localhost:8080\r\n  python -m http.server 8080\r\n)\r\npause\r\n",
 "start-mac-linux.sh":"#!/bin/sh\ncd \"$(dirname \"$0\")\"\nif command -v node >/dev/null 2>&1; then\n  (sleep 1; (open http://localhost:8080 2>/dev/null || xdg-open http://localhost:8080 2>/dev/null)) &\n  node server.js\nelse\n  echo \"Node.js not found. Trying Python...\"\n  python3 -m http.server 8080\nfi\n",
-"README.md":"# "+host+" — landing page (PocketView v2.0.1)\n\nDownloaded from: "+sourceUrl+"\n\n## Install & run (pick one)\n\n**Windows:** double-click `START-WINDOWS.bat`\n\n**Mac / Linux:** `sh start-mac-linux.sh`\n\n**Node (any OS):**\n\n```bash\nnpm start\n```\n\nThen open http://localhost:8080\n\nNo dependencies to install — `server.js` uses only Node built-ins. Python fallback is built into the start scripts.\n\n## Structure\n\n- `index.html` — the landing page\n- `assets/css|js|images|fonts|media|pages|other` — every downloaded asset, paths already rewritten\n- `pocketview-manifest.json` — full download report: each asset, size, SHA-256, and anything that could not be fetched (those links still point at the original site)\n\n## Notes\n\n- Serve over http://localhost, do not open index.html as a file:// page — browsers block module scripts and fonts there.\n- Anything that needed a login or a live API on the original site will still call that site.\n"
+"README.md":"# "+host+" — landing page (PocketView v2.0.2)\n\nDownloaded from: "+sourceUrl+"\n\n## Install & run (pick one)\n\n**Windows:** double-click `START-WINDOWS.bat`\n\n**Mac / Linux:** `sh start-mac-linux.sh`\n\n**Node (any OS):**\n\n```bash\nnpm start\n```\n\nThen open http://localhost:8080\n\nNo dependencies to install — `server.js` uses only Node built-ins. Python fallback is built into the start scripts.\n\n## Structure\n\n- `index.html` — the landing page\n- `assets/css|js|images|fonts|media|pages|other` — every downloaded asset, paths already rewritten\n- `pocketview-manifest.json` — full download report: each asset, size, SHA-256, and anything that could not be fetched (those links still point at the original site)\n\n## Notes\n\n- Serve over http://localhost, do not open index.html as a file:// page — browsers block module scripts and fonts there.\n- Anything that needed a login or a live API on the original site will still call that site.\n"
   };
 }
 return{isPrivateHost:isPrivateHost,norm:norm,isLocalUrl:isLocalUrl,parseSrcset:parseSrcset,buildSrcset:buildSrcset,kindOf:kindOf,fileNameFor:fileNameFor,relPath:relPath,extractCssRefs:extractCssRefs,extractJsRefs:extractJsRefs,isTracker:isTracker,installFiles:installFiles,hash36:hash36};
@@ -438,6 +438,18 @@ function prep(html,url){
   return /<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+inj):inj+html;
 }
 let loadSeq=0,loadCtl=null,spinTimer=null;
+/* Dynamic sandbox: a cross-origin live site keeps its own origin (localStorage,
+   workers, canvas, module scripts all run); a same-origin target must NOT get
+   allow-same-origin or it could reach PocketView itself. Capture srcdoc always
+   stays opaque so it can never inherit PocketView's origin. */
+function sandboxFor(url,capture){
+  const base=["allow-scripts","allow-forms","allow-popups","allow-modals"];
+  if(capture)return base.join(" ");
+  let same=false;
+  try{same=new URL(url).origin===location.origin}catch(e){}
+  if(!same)base.push("allow-same-origin","allow-downloads");
+  return base.join(" ");
+}
 function spinOff(seq){if(seq===loadSeq){clearTimeout(spinTimer);$("#spin").classList.remove("on")}}
 $("#fr").addEventListener("load",()=>{clearTimeout(spinTimer);$("#spin").classList.remove("on")});
 async function load(url){
@@ -450,7 +462,8 @@ async function load(url){
   spinTimer=setTimeout(()=>spinOff(seq),8000); /* hard cap: spinner never hangs */
   const fr=$("#fr");
   const goLive=why=>{
-    curRendered=false;fr.removeAttribute("srcdoc");fr.src=url;
+    curRendered=false;fr.setAttribute("sandbox",sandboxFor(url,false));
+    fr.removeAttribute("srcdoc");fr.src=url;
     log("Live preview → "+url+(why?" ("+why+")":"")+" · "+Math.round(performance.now()-t0)+" ms");
   };
   if(mode==="live"){goLive("blank only if the site forbids framing");return}
@@ -459,9 +472,12 @@ async function load(url){
     try{
       const r=await fetchPageCached(url,{timeoutMs:6000,signal:loadCtl.signal});
       if(seq!==loadSeq)return;
-      curRendered=true;fr.removeAttribute("src");fr.srcdoc=prep(r.text,url);
+      /* Never swap the visible preview to srcdoc: module scripts in an
+         opaque-origin srcdoc fail CORS and the page freezes as a static
+         frame. Live iframe stays visible/interactive; this copy is only
+         cached for the hidden download capture. */
       spinOff(seq);
-      log("Rendered exact ready via "+r.via+(r.cached?" (cached)":"")+" · "+Math.round(performance.now()-t0)+" ms — download capture armed");
+      log("Live preview running · rendered copy cached via "+r.via+(r.cached?" (cached)":"")+" · "+Math.round(performance.now()-t0)+" ms — download capture armed");
     }catch(e){
       if(seq!==loadSeq||e.message==="cancelled")return;
       spinOff(seq);
@@ -470,11 +486,12 @@ async function load(url){
     return;
   }
   /* explicit Rendered mode: race routes (6s), fall back to live instead of blank */
-  log("Fetching rendered "+url+" (all routes racing) …");
+  log("Fetching rendered "+url+" (all routes racing) … Warning: module/CORS sites may show a static frame here — Auto/Live is recommended.",1);
   try{
     const r=await fetchPageCached(url,{timeoutMs:6000,signal:loadCtl.signal});
     if(seq!==loadSeq)return;
-    curRendered=true;fr.removeAttribute("src");fr.srcdoc=prep(r.text,url);
+    curRendered=true;fr.setAttribute("sandbox",sandboxFor(url,true));
+    fr.removeAttribute("src");fr.srcdoc=prep(r.text,url);
     spinOff(seq);
     log("Rendered "+Math.round(r.text.length/1024)+" KB via "+r.via+(r.cached?" (cached)":"")+" · "+Math.round(performance.now()-t0)+" ms");
   }catch(e){
@@ -490,27 +507,43 @@ addEventListener("message",e=>{
   if(e.source!==$("#fr").contentWindow)return;
   if(e.data&&e.data.pvNav)load(e.data.pvNav);
 });
-function captureRendered(timeoutMs){
+function captureFromFrame(frame,timeoutMs){
   return new Promise((resolve,reject)=>{
     const id="pv"+Date.now()+Math.random().toString(36).slice(2);
     const t=setTimeout(()=>{removeEventListener("message",h);reject(new Error("rendered capture timed out"))},timeoutMs||45000);
     function h(e){
-      if(e.source!==$("#fr").contentWindow||!e.data||e.data.pvCaptureResult!==id)return;
+      if(e.source!==frame.contentWindow||!e.data||e.data.pvCaptureResult!==id)return;
       clearTimeout(t);removeEventListener("message",h);
       if(e.data.error)reject(new Error(e.data.error));else resolve(e.data);
     }
     addEventListener("message",h);
-    $("#fr").contentWindow.postMessage({pvCapture:id},"*");
+    frame.contentWindow.postMessage({pvCapture:id},"*");
   });
 }
-async function ensureRendered(url){
-  if(cur!==url||!curRendered){
-    mode="render";[...$("#modes").children].forEach(x=>x.classList.toggle("on",x.dataset.m==="render"));
-    await load(url);
-    await sleep(1200);
+/* Rendered capture runs in a separate hidden iframe so the visible live
+   preview is never swapped, frozen or disturbed. */
+async function captureRendered(url,timeoutMs){
+  if(cur===url&&curRendered&&mode==="render")return captureFromFrame($("#fr"),timeoutMs);
+  const r=await fetchPageCached(url,{timeoutMs:12000});
+  const frame=document.createElement("iframe");
+  frame.setAttribute("sandbox",sandboxFor(url,true));
+  frame.setAttribute("referrerpolicy","no-referrer");
+  frame.setAttribute("aria-hidden","true");
+  frame.style.cssText="position:fixed;left:-10000px;top:0;width:393px;height:852px;border:0;visibility:hidden";
+  document.body.appendChild(frame);
+  try{
+    await new Promise((resolve,reject)=>{
+      const t=setTimeout(()=>reject(new Error("hidden capture frame load timed out")),20000);
+      frame.addEventListener("load",()=>{clearTimeout(t);resolve()},{once:true});
+      frame.srcdoc=prep(r.text,url);
+    });
+    await sleep(1500); /* let JS/modules start before bridge settle+scroll */
+    return await captureFromFrame(frame,timeoutMs);
+  }finally{
+    frame.remove();
   }
-  if(!curRendered)throw new Error("could not render the page for capture");
 }
+window.PocketViewTest={sandboxFor,captureRendered};
 </script>
 
 <script>
@@ -811,7 +844,7 @@ class Downloader{
   report(sourceUrl,engineUsed){
     const list=[...this.entries.values()];
     return{
-      tool:"PocketView",version:"2.0.1",source:sourceUrl,engine:engineUsed,output,
+      tool:"PocketView",version:"2.0.2",source:sourceUrl,engine:engineUsed,output,
       capturedAt:new Date().toISOString(),
       assetsTotal:list.length,
       assetsOk:list.filter(e=>e.status==="ok").length,
@@ -890,8 +923,7 @@ async function download(){
     if(engine==="rendered"||engine==="auto"){
       try{
         log("Rendered Exact: loading page, letting JS run, auto-scrolling for lazy assets …");
-        await ensureRendered(base);
-        const cap=await captureRendered();
+        const cap=await captureRendered(base);
         html=cap.html;engineUsed="rendered-exact";
         log("Captured rendered DOM ("+Math.round(html.length/1024)+" KB) — "+(cap.title||base));
       }catch(e){
@@ -1075,7 +1107,7 @@ function pvBookmarklet(){
         var sv=styled[f].getAttribute("style")||"";
         if(sv.indexOf("url(")>-1)styled[f].setAttribute("style",await cssInline(sv,location.href));
       }
-      var html="<!DOCTYPE html>\n<!-- PocketView Exact Capture v2.0.1 from "+location.href+" -->\n"+clone.outerHTML;
+      var html="<!DOCTYPE html>\n<!-- PocketView Exact Capture v2.0.2 from "+location.href+" -->\n"+clone.outerHTML;
       var blob=new Blob([html],{type:"text/html"});
       var aEl=document.createElement("a");
       aEl.href=URL.createObjectURL(blob);
@@ -1096,7 +1128,7 @@ $("#bmCopy").onclick=async()=>{
   try{await navigator.clipboard.writeText(bmCode);log("Bookmarklet code copied — create a bookmark and paste it as the URL.")}
   catch(e){log("Copy failed: "+e.message,1)}
 };
-log("PocketView v2.0.1 ready. Paste a URL, preview it, then download the exact landing page.");
+log("PocketView v2.0.2 ready. Paste a URL, preview it, then download the exact landing page.");
 </script>
 </body>
 </html>
