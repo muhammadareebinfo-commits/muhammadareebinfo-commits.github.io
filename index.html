@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PocketView — Mobile Viewer &amp; Site Cloner</title>
+<title>PocketView v2.0.0 — Mobile Viewer &amp; Exact Landing Page Downloader</title>
+<meta name="description" content="Preview any site in a phone frame, then download the landing page exactly as rendered: install-ready ZIP or single-file HTML. Localhost supported. Free, no sign-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -16,15 +17,16 @@ body::before,body::after{content:"";position:fixed;width:60vmax;height:60vmax;bo
 body::before{background:var(--ac);top:-30vmax;left:-20vmax}
 body::after{background:var(--ac2);bottom:-35vmax;right:-20vmax;animation-delay:-9s}
 @keyframes fl{to{transform:translate(8vmax,6vmax) scale(1.15)}}
-.app{display:grid;grid-template-columns:minmax(320px,430px) 1fr;gap:28px;max-width:1280px;margin:0 auto;padding:28px 20px;min-height:100vh}
-.panel{background:var(--card);border:1px solid var(--bd);border-radius:24px;padding:26px;backdrop-filter:blur(20px);align-self:start;position:sticky;top:28px}
+.app{display:grid;grid-template-columns:minmax(320px,450px) 1fr;gap:28px;max-width:1300px;margin:0 auto;padding:28px 20px;min-height:100vh}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:24px;padding:26px;backdrop-filter:blur(20px);align-self:start;position:sticky;top:28px;max-height:calc(100vh - 56px);overflow:auto;scrollbar-width:thin}
 h1{font-size:30px;letter-spacing:-.03em;line-height:1.05}
 h1 span{background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ver{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;color:#04120d;background:var(--ac2);border-radius:99px;padding:2px 9px;vertical-align:middle;margin-left:8px}
 .sub{color:var(--mu);font-size:14px;margin:8px 0 22px;line-height:1.5}
 label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--mu);margin:16px 0 7px}
-.row{display:flex;gap:8px}
-input[type=text]{flex:1;min-width:0;background:rgba(0,0,0,.35);border:1px solid var(--bd);color:var(--tx);border-radius:14px;padding:14px;font:inherit;font-size:15px;outline:none;transition:.2s}
-input[type=text]:focus{border-color:var(--ac);box-shadow:0 0 0 4px rgba(124,92,255,.18)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input[type=text],input[type=number]{flex:1;min-width:0;background:rgba(0,0,0,.35);border:1px solid var(--bd);color:var(--tx);border-radius:14px;padding:14px;font:inherit;font-size:15px;outline:none;transition:.2s;width:100%}
+input[type=text]:focus,input[type=number]:focus{border-color:var(--ac);box-shadow:0 0 0 4px rgba(124,92,255,.18)}
 button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:rgba(255,255,255,.06);color:var(--tx);border-radius:14px;padding:13px 18px;font-weight:500;transition:.2s}
 button:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
 button:disabled{opacity:.5;pointer-events:none}
@@ -37,11 +39,18 @@ button:disabled{opacity:.5;pointer-events:none}
 .chips button{padding:6px 11px;font-size:12px;border-radius:99px;color:var(--mu)}
 details{margin-top:14px;font-size:13px;color:var(--mu)}
 summary{cursor:pointer;padding:4px 0}
-.chk{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--tx);font-size:13px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--tx);font-size:13px;text-transform:none;letter-spacing:0}
+.chk input{accent-color:var(--ac);width:16px;height:16px;flex:none}
 .bar{height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:16px}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .25s}
-#log{margin-top:12px;height:120px;overflow:auto;background:rgba(0,0,0,.4);border-radius:12px;padding:10px;font:12px/1.5 ui-monospace,Menlo,monospace;color:#9fe8c8}
+#log{margin-top:12px;height:140px;overflow:auto;background:rgba(0,0,0,.4);border-radius:12px;padding:10px;font:12px/1.5 ui-monospace,Menlo,monospace;color:#9fe8c8;white-space:pre-wrap;word-break:break-word}
 #log .e{color:#ff8a8a}
+#report{margin-top:12px;display:none;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.35);border-radius:12px;padding:12px;font-size:13px;line-height:1.6}
+#report b{color:#6ee7b7}
+.note{font-size:12px;color:var(--mu);line-height:1.55;margin-top:12px}
+.note b{color:var(--tx)}
+.bm{display:inline-block;text-decoration:none;color:#fff;background:linear-gradient(135deg,var(--ac),#5b8cff);border-radius:12px;padding:11px 16px;font-weight:700;font-size:14px;cursor:grab}
+.bm:active{cursor:grabbing}
 .stage{display:flex;justify-content:center;align-items:flex-start;padding-top:6px}
 .fit{transform-origin:top center}
 .dev{position:relative;background:#111;border-radius:56px;padding:13px;box-shadow:0 0 0 2px #2a2c36,0 0 0 5px #0b0b0f,0 50px 100px -20px rgba(0,0,0,.8),inset 0 0 0 2px #333;transition:width .4s,height .4s}
@@ -52,21 +61,21 @@ summary{cursor:pointer;padding:4px 0}
 .isl{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:112px;height:32px;background:#000;border-radius:99px;z-index:5;pointer-events:none}
 .dev.tab .isl{display:none}
 .hb{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:36%;height:5px;background:rgba(0,0,0,.55);border-radius:9px;z-index:5;pointer-events:none}
-.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#666;padding:30px;font-size:14px;z-index:3;background:linear-gradient(160deg,#12131c,#0a0b12);color:var(--mu)}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;font-size:14px;z-index:3;background:linear-gradient(160deg,#12131c,#0a0b12);color:var(--mu)}
 .spin{position:absolute;inset:0;display:none;place-items:center;background:rgba(7,8,13,.7);z-index:6;color:#fff}
 .spin.on{display:grid}
-@media(max-width:900px){.app{grid-template-columns:1fr}.panel{position:static}}
+@media(max-width:900px){.app{grid-template-columns:1fr;padding:16px 12px}.panel{position:static;max-height:none}}
 </style>
 </head>
 <body>
 <div class="app">
   <aside class="panel">
-    <h1>Pocket<span>View</span></h1>
-    <p class="sub">Preview any site in a real phone frame, then download its homepage as a complete, offline-ready ZIP (HTML, CSS, JS, images, fonts).</p>
+    <h1>Pocket<span>View</span><span class="ver">v2.0.0</span></h1>
+    <p class="sub">Preview any site in a real phone frame, then download the landing page <b style="color:var(--tx)">exactly as rendered</b> — install-ready ZIP or one single HTML file. Localhost works too.</p>
 
-    <label>Website URL</label>
+    <label for="url">Website URL</label>
     <div class="row">
-      <input id="url" type="text" placeholder="https://example.com" autocomplete="off" spellcheck="false">
+      <input id="url" type="text" placeholder="example.com or localhost:3000" autocomplete="off" spellcheck="false">
       <button class="pri" id="go">Go</button>
     </div>
     <div class="chips" id="chips"></div>
@@ -74,23 +83,54 @@ summary{cursor:pointer;padding:4px 0}
     <label>Device</label>
     <div class="seg" id="devs"></div>
 
-    <label>Render mode</label>
+    <label>Preview mode</label>
     <div class="seg" id="modes">
       <button data-m="render" class="on">Rendered (proxy)</button>
       <button data-m="live">Live (direct)</button>
     </div>
 
-    <details>
-      <summary>Advanced</summary>
-      <label>Custom CORS proxy (use {url})</label>
+    <label>Download engine</label>
+    <div class="seg" id="engines">
+      <button data-e="auto" class="on">Auto exact</button>
+      <button data-e="rendered">Rendered</button>
+      <button data-e="source">Source</button>
+    </div>
+
+    <label>Output</label>
+    <div class="seg" id="outputs">
+      <button data-o="zip" class="on">Install-ready ZIP</button>
+      <button data-o="single">Single-file HTML</button>
+    </div>
+
+    <details open>
+      <summary>Download options</summary>
+      <label class="chk"><input type="checkbox" id="keepjs" checked> Keep JavaScript (animations, menus)</label>
+      <label class="chk"><input type="checkbox" id="notrack" checked> Remove trackers (Analytics, pixels, ads)</label>
+      <label class="chk"><input type="checkbox" id="media"> Include videos &amp; audio files (can be large)</label>
+      <label class="chk"><input type="checkbox" id="rot"> Landscape preview</label>
+      <label for="maxmb">Max size per file (MB)</label>
+      <input id="maxmb" type="number" value="25" min="1" max="500">
+      <label for="px">Custom CORS proxy (use {url})</label>
       <input id="px" type="text" placeholder="https://my-worker.dev/?u={url}">
-      <label class="chk"><input type="checkbox" id="keepjs" checked> Keep JavaScript (scroll animations)</label>
-      <label class="chk"><input type="checkbox" id="rot"> Landscape</label>
     </details>
 
-    <button class="dl" id="dl">⬇ Download homepage as ZIP</button>
+    <button class="dl" id="dl">⬇ Download landing page</button>
     <div class="bar"><i id="pb"></i></div>
+    <div id="report"></div>
     <div id="log"></div>
+
+    <label>Site blocks download? Exact Capture bookmarklet</label>
+    <p class="note" style="margin:0 0 10px">Drag this button to your bookmarks bar. Open the target site (logged-in and localhost pages too), click the bookmark, and the page <b>as you see it</b> downloads as one exact HTML file.</p>
+    <div class="row">
+      <a class="bm" id="bm" href="#">⬇ PocketView Exact Capture</a>
+      <button id="bmCopy" type="button">Copy code</button>
+    </div>
+
+    <label for="har">Or import a HAR capture</label>
+    <p class="note" style="margin:0 0 10px">DevTools → Network → right-click → “Save all as HAR”. PocketView rebuilds the page and every captured asset into your chosen output.</p>
+    <input id="har" type="file" accept=".har,application/json" style="color:var(--mu);font-size:13px">
+
+    <p class="note"><b>Honest limits:</b> PocketView runs 100% in your browser (no server). A page that needs login, private APIs or server data can only be captured as rendered — use the bookmarklet on that page for the exact result. Localhost is fetched directly from your machine; if the browser blocks private-network access from this page, the bookmarklet route always works. Only download sites you own or have permission to copy.</p>
   </aside>
 
   <main class="stage">
@@ -100,133 +140,879 @@ summary{cursor:pointer;padding:4px 0}
         <div class="scr">
           <div class="empty" id="empty">Enter a URL to preview it as a mobile site.</div>
           <div class="spin" id="spin">Loading…</div>
-          <iframe id="fr" sandbox="allow-scripts allow-forms allow-popups allow-modals" referrerpolicy="no-referrer"></iframe>
+          <iframe id="fr" sandbox="allow-scripts allow-forms allow-popups allow-modals" referrerpolicy="no-referrer" title="Site preview"></iframe>
         </div>
       </div>
     </div>
   </main>
 </div>
 
-<script>
-const $=s=>document.querySelector(s);
-const DEVICES=[["iPhone 15 Pro",393,852],["Pixel 8",412,915],["Galaxy S",360,780],["iPad mini",744,1133]];
-let dev=0,mode='render',cur='',lastWorking=0;
-
-/* ---------- helpers ---------- */
-const log=(m,e)=>{const d=document.createElement('div');if(e)d.className='e';d.textContent=m;$('#log').append(d);$('#log').scrollTop=1e9};
-const norm=u=>{u=(u||$('#url').value).trim();if(!u)return'';if(!/^https?:\/\//i.test(u))u='https://'+u;try{return new URL(u).href}catch{return''}};
-const proxies=()=>{const c=$('#px').value.trim();const l=[];if(c)l.push(u=>c.replace('{url}',encodeURIComponent(u)));
-  l.push(u=>u,u=>'https://corsproxy.io/?url='+encodeURIComponent(u),u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u));return l};
-async function get(url,type='text'){
-  const P=proxies();let err;const order=[...P.keys()].sort((a,b)=>(a===lastWorking?-1:0)-(b===lastWorking?-1:0));
-  for(const i of order){try{const r=await fetch(P[i](url));if(!r.ok)throw new Error('HTTP '+r.status);const v=type==='text'?await r.text():await r.blob();lastWorking=i;return v}catch(e){err=e}}
-  throw err||new Error('failed');
+<script id="pv-core">
+/* PocketView core: pure helpers, no DOM. Also unit-tested under Node. */
+var PocketViewCore=(function(){
+"use strict";
+function isPrivateHost(h){
+  h=String(h||"").toLowerCase().replace(/^\[|\]$/g,"");
+  if(h==="localhost"||h.endsWith(".localhost")||h.endsWith(".local")||h==="::1")return true;
+  var m=h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if(!m)return false;
+  var a=+m[1],b=+m[2];
+  return a===10||a===127||a===0||(a===172&&b>=16&&b<=31)||(a===192&&b===168)||(a===169&&b===254);
 }
+function norm(u){
+  u=String(u||"").trim();if(!u)return"";
+  if(!/^https?:\/\//i.test(u)){
+    var host=u.split(/[/?#]/)[0].replace(/:\d+$/,"");
+    u=(isPrivateHost(host)?"http://":"https://")+u;
+  }
+  try{return new URL(u).href}catch(e){return""}
+}
+function isLocalUrl(u){try{return isPrivateHost(new URL(u).hostname)}catch(e){return false}}
+/* Proper srcset parsing: commas inside data: URIs and URLs are not separators. */
+function parseSrcset(v){
+  var out=[],i=0,n=String(v||"").length,s=String(v||"");
+  while(i<n){
+    while(i<n&&/[\s,]/.test(s[i]))i++;
+    if(i>=n)break;
+    var start=i;
+    if(s.slice(i,i+5).toLowerCase()==="data:"){
+      while(i<n&&!/[\s]/.test(s[i]))i++;
+    }else{
+      while(i<n&&!/[\s]/.test(s[i]))i++;
+      /* trailing comma belongs to separator unless followed by descriptor-less next candidate */
+      var url=s.slice(start,i);
+      if(url.endsWith(",")){url=url.replace(/,+$/,"");out.push({url:url,desc:""});continue}
+      start=i;
+      var desc="";
+      while(i<n&&s[i]!==","){desc+=s[i];i++}
+      out.push({url:url,desc:desc.trim()});
+      continue;
+    }
+    var durl=s.slice(start,i).replace(/,+$/,"");
+    var ddesc="";
+    while(i<n&&s[i]!==","){ddesc+=s[i];i++}
+    out.push({url:durl,desc:ddesc.trim()});
+  }
+  return out.filter(function(c){return c.url});
+}
+function buildSrcset(list){return list.map(function(c){return c.url+(c.desc?" "+c.desc:"")}).join(", ")}
+var EXT_KIND={css:"css",js:"js",mjs:"js",cjs:"js",json:"other",map:"other",webmanifest:"other",
+ png:"images",jpg:"images",jpeg:"images",gif:"images",webp:"images",avif:"images",svg:"images",ico:"images",bmp:"images",tif:"images",tiff:"images",
+ woff:"fonts",woff2:"fonts",ttf:"fonts",otf:"fonts",eot:"fonts",
+ mp4:"media",webm:"media",mov:"media",m4v:"media",mp3:"media",wav:"media",ogg:"media",m4a:"media",flac:"media",
+ html:"pages",htm:"pages",txt:"other",xml:"other",pdf:"other",wasm:"other",vtt:"other"};
+function extOf(u){try{var p=new URL(u).pathname;var m=p.match(/\.([a-z0-9]{1,6})$/i);return m?m[1].toLowerCase():""}catch(e){return""}}
+function kindOf(u,mime,hint){
+  if(hint&&EXT_KIND[hint])return EXT_KIND[hint];
+  if(hint==="css"||hint==="js"||hint==="images"||hint==="fonts"||hint==="media"||hint==="pages")return hint;
+  var e=extOf(u);if(EXT_KIND[e])return EXT_KIND[e];
+  mime=String(mime||"").toLowerCase();
+  if(mime.indexOf("text/css")===0)return"css";
+  if(/javascript|ecmascript/.test(mime))return"js";
+  if(mime.indexOf("image/")===0)return"images";
+  if(mime.indexOf("font/")===0||/woff|ttf|otf/.test(mime))return"fonts";
+  if(/^(video|audio)\//.test(mime))return"media";
+  if(mime.indexOf("text/html")===0)return"pages";
+  return"other";
+}
+function hash36(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)}
+function fileNameFor(u,mime){
+  var p="file";try{p=new URL(u).pathname.split("/").filter(Boolean).pop()||"file"}catch(e){}
+  try{p=decodeURIComponent(p)}catch(e){}
+  var m=p.match(/^(.*?)(\.[a-z0-9]{1,6})?$/i);
+  var stem=(m[1]||"file").replace(/[^\w-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,40)||"file";
+  var ext=(m[2]||"").toLowerCase();
+  if(!ext){
+    var mm=String(mime||"").split(";")[0].trim();
+    var byMime={"text/css":".css","text/javascript":".js","application/javascript":".js","image/png":".png","image/jpeg":".jpg","image/gif":".gif","image/webp":".webp","image/svg+xml":".svg","image/avif":".avif","image/x-icon":".ico","font/woff2":".woff2","font/woff":".woff","video/mp4":".mp4","video/webm":".webm","audio/mpeg":".mp3","application/json":".json","text/html":".html","application/wasm":".wasm"};
+    ext=byMime[mm]||"";
+  }
+  return stem+"-"+hash36(u)+ext;
+}
+function relPath(fromDir,toPath){
+  var from=fromDir?fromDir.split("/").filter(Boolean):[];
+  var to=toPath.split("/").filter(Boolean);
+  var i=0;while(i<from.length&&i<to.length-1&&from[i]===to[i])i++;
+  var parts=[];for(var j=i;j<from.length;j++)parts.push("..");
+  return parts.concat(to.slice(i)).join("/");
+}
+function extractCssRefs(css){
+  var refs=[],re=/url\(\s*(['"]?)([^'")]+)\1\s*\)|@import\s+(?:url\(\s*)?(['"])([^'"]+)\3/gi,m;
+  while((m=re.exec(String(css||"")))){var u=(m[2]||m[4]||"").trim();if(u)refs.push(u)}
+  return refs;
+}
+var ASSET_EXT_RE=/\.(?:css|js|mjs|json|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|mp4|webm|mp3|wav|ogg|wasm|vtt)(?:[?#].*)?$/i;
+function extractJsRefs(js){
+  js=String(js||"");var refs=[],seen={};
+  function add(u,kind){u=String(u||"").trim();if(!u||seen[u])return;seen[u]=1;refs.push({url:u,kind:kind||""})}
+  var m;
+  var reImport=/(?:import|export)\s+(?:[^'"]*?\sfrom\s*)?['"]([^'"]+)['"]/g;
+  while((m=reImport.exec(js)))add(m[1],"js");
+  var reDyn=/import\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
+  while((m=reDyn.exec(js)))add(m[1],"js");
+  var reNewUrl=/new\s+URL\s*\(\s*['"]([^'"]+)['"]\s*,\s*import\.meta\.url\s*\)/g;
+  while((m=reNewUrl.exec(js)))add(m[1],"");
+  var reStr=/['"`]([^'"`\s]{2,300})['"`]/g;
+  while((m=reStr.exec(js))){
+    var u=m[1];
+    if(ASSET_EXT_RE.test(u)&&(/^\.?\//.test(u)||/^https?:\/\//i.test(u)||u.indexOf("/")>0))add(u,"");
+  }
+  return refs;
+}
+var TRACKERS=["google-analytics.com","googletagmanager.com","connect.facebook.net","facebook.com/tr","hotjar.com","clarity.ms","mixpanel.com","segment.io","segment.com","fullstory.com","doubleclick.net","googlesyndication.com","adservice.google","amazon-adsystem.com","scorecardresearch.com","quantserve.com","criteo.com","taboola.com","outbrain.com","snap.licdn.com","analytics.twitter.com","static.ads-twitter.com","bat.bing.com","mc.yandex.ru","plausible.io","matomo","cloudflareinsights.com"];
+function isTracker(u){u=String(u||"").toLowerCase();return TRACKERS.some(function(t){return u.indexOf(t)>-1})}
+function serverJs(){
+return [
+"// PocketView local server — zero dependencies. Run: npm start  (or: node server.js)",
+"const http=require('http'),fs=require('fs'),path=require('path');",
+"const root=__dirname,port=process.env.PORT||8080;",
+"const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.gif':'image/gif','.webp':'image/webp','.avif':'image/avif','.svg':'image/svg+xml','.ico':'image/x-icon','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf','.otf':'font/otf','.mp4':'video/mp4','.webm':'video/webm','.mp3':'audio/mpeg','.wav':'audio/wav','.ogg':'audio/ogg','.wasm':'application/wasm','.txt':'text/plain','.xml':'application/xml','.pdf':'application/pdf','.vtt':'text/vtt','.map':'application/json'};",
+"const server=http.createServer((req,res)=>{",
+"  let p=decodeURIComponent((req.url||'/').split('?')[0]);",
+"  if(p==='/')p='/index.html';",
+"  let file=path.join(root,p);",
+"  if(!file.startsWith(root)){res.writeHead(403);return res.end('Forbidden')}",
+"  fs.stat(file,(err,st)=>{",
+"    if(err||!st.isFile()){file=path.join(root,'index.html')}",
+"    fs.readFile(file,(e,data)=>{",
+"      if(e){res.writeHead(404);return res.end('Not found')}",
+"      res.writeHead(200,{'Content-Type':mime[path.extname(file).toLowerCase()]||'application/octet-stream','Cache-Control':'no-cache'});",
+"      res.end(data);",
+"    });",
+"  });",
+"});",
+"server.listen(port,()=>console.log('PocketView site running at http://localhost:'+port));",
+""].join("\n");
+}
+function installFiles(host,sourceUrl){
+  var name=String(host||"site").replace(/[^\w-]+/g,"-").toLowerCase();
+  return {
+"package.json":JSON.stringify({name:name+"-landing",version:"1.0.0",private:true,description:"Landing page downloaded with PocketView from "+sourceUrl,scripts:{start:"node server.js"}},null,2)+"\n",
+"server.js":serverJs(),
+"START-WINDOWS.bat":"@echo off\r\ncd /d %~dp0\r\nwhere node >nul 2>nul\r\nif %errorlevel%==0 (\r\n  start \"\" http://localhost:8080\r\n  node server.js\r\n) else (\r\n  echo Node.js not found. Trying Python...\r\n  start \"\" http://localhost:8080\r\n  python -m http.server 8080\r\n)\r\npause\r\n",
+"start-mac-linux.sh":"#!/bin/sh\ncd \"$(dirname \"$0\")\"\nif command -v node >/dev/null 2>&1; then\n  (sleep 1; (open http://localhost:8080 2>/dev/null || xdg-open http://localhost:8080 2>/dev/null)) &\n  node server.js\nelse\n  echo \"Node.js not found. Trying Python...\"\n  python3 -m http.server 8080\nfi\n",
+"README.md":"# "+host+" — landing page (PocketView v2.0.0)\n\nDownloaded from: "+sourceUrl+"\n\n## Install & run (pick one)\n\n**Windows:** double-click `START-WINDOWS.bat`\n\n**Mac / Linux:** `sh start-mac-linux.sh`\n\n**Node (any OS):**\n\n```bash\nnpm start\n```\n\nThen open http://localhost:8080\n\nNo dependencies to install — `server.js` uses only Node built-ins. Python fallback is built into the start scripts.\n\n## Structure\n\n- `index.html` — the landing page\n- `assets/css|js|images|fonts|media|pages|other` — every downloaded asset, paths already rewritten\n- `pocketview-manifest.json` — full download report: each asset, size, SHA-256, and anything that could not be fetched (those links still point at the original site)\n\n## Notes\n\n- Serve over http://localhost, do not open index.html as a file:// page — browsers block module scripts and fonts there.\n- Anything that needed a login or a live API on the original site will still call that site.\n"
+  };
+}
+return{isPrivateHost:isPrivateHost,norm:norm,isLocalUrl:isLocalUrl,parseSrcset:parseSrcset,buildSrcset:buildSrcset,kindOf:kindOf,fileNameFor:fileNameFor,relPath:relPath,extractCssRefs:extractCssRefs,extractJsRefs:extractJsRefs,isTracker:isTracker,installFiles:installFiles,hash36:hash36};
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=PocketViewCore;
+</script>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), C=PocketViewCore;
+const DEVICES=[["iPhone 15 Pro",393,852],["Pixel 8",412,915],["Galaxy S",360,780],["iPad mini",744,1133]];
+let dev=0,mode="render",engine="auto",output="zip",cur="",curRendered=false,lastWorking=-1;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function log(m,e){const d=document.createElement("div");if(e)d.className="e";d.textContent=m;$("#log").append(d);$("#log").scrollTop=1e9}
+function seg(id,attr,cb){$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;[...$(id).children].forEach(x=>x.classList.toggle("on",x===b));cb(b.dataset[attr])})}
 
 /* ---------- device frame ---------- */
 function layout(){
-  const [,w0,h0]=DEVICES[dev];const land=$('#rot').checked;const w=land?h0:w0,h=land?w0:h0;
-  const d=$('#dev');d.style.width=(w+26)+'px';d.style.height=(h+26)+'px';d.classList.toggle('tab',dev===3);
-  const s=Math.min(1,(innerHeight-60)/(h+26),(innerWidth<=900?innerWidth-30:innerWidth-500)/(w+26));
-  const f=$('#fit');f.style.transform=`scale(${s})`;f.style.width=(w+26)+'px';f.style.height=(h+26)*s+'px';
+  const [,w0,h0]=DEVICES[dev],land=$("#rot").checked,w=land?h0:w0,h=land?w0:h0,d=$("#dev");
+  d.style.width=(w+26)+"px";d.style.height=(h+26)+"px";d.classList.toggle("tab",dev===3);
+  const s=Math.min(1,(innerHeight-60)/(h+26),(innerWidth<=900?innerWidth-30:innerWidth-520)/(w+26));
+  const f=$("#fit");f.style.transform="scale("+s+")";f.style.width=(w+26)+"px";f.style.height=(h+26)*s+"px";
 }
-DEVICES.forEach((d,i)=>{const b=document.createElement('button');b.textContent=d[0];if(!i)b.className='on';b.onclick=()=>{dev=i;[...$('#devs').children].forEach((x,j)=>x.classList.toggle('on',j===i));layout()};$('#devs').append(b)});
-$('#modes').onclick=e=>{const m=e.target.dataset.m;if(!m)return;mode=m;[...$('#modes').children].forEach(x=>x.classList.toggle('on',x.dataset.m===m));if(cur)load(cur)};
-$('#rot').onchange=layout;addEventListener('resize',layout);layout();
-['apple.com','stripe.com','linear.app','vercel.com'].forEach(s=>{const b=document.createElement('button');b.textContent=s;b.onclick=()=>{$('#url').value=s;load(norm(s))};$('#chips').append(b)});
+DEVICES.forEach((d,i)=>{const b=document.createElement("button");b.textContent=d[0];if(!i)b.className="on";b.onclick=()=>{dev=i;[...$("#devs").children].forEach((x,j)=>x.classList.toggle("on",j===i));layout()};$("#devs").append(b)});
+seg("#modes","m",v=>{mode=v;if(cur)load(cur)});
+seg("#engines","e",v=>engine=v);
+seg("#outputs","o",v=>output=v);
+$("#rot").onchange=layout;addEventListener("resize",layout);layout();
+["apple.com","stripe.com","linear.app","localhost:3000"].forEach(s=>{const b=document.createElement("button");b.textContent=s;b.onclick=()=>{$("#url").value=s;load(C.norm(s))};$("#chips").append(b)});
 
-/* ---------- viewer ---------- */
-const BRIDGE=`<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'';if(/^(mailto:|tel:|javascript:)/i.test(h))return;e.preventDefault();if(h[0]==='#'){var t=document.getElementById(h.slice(1))||document.getElementsByName(h.slice(1))[0];t&&t.scrollIntoView({behavior:'smooth'});return}parent.postMessage({pv:a.href},'*')},true);<\/script>`;
+/* ---------- fetching: direct, then proxies (never proxy localhost) ---------- */
+function proxyList(url){
+  const list=[{name:"direct",fn:u=>u}];
+  if(C.isLocalUrl(url))return list;
+  const c=$("#px").value.trim();
+  if(c)list.push({name:"custom proxy",fn:u=>c.replace("{url}",encodeURIComponent(u))});
+  list.push(
+    {name:"corsproxy.io",fn:u=>"https://corsproxy.io/?url="+encodeURIComponent(u)},
+    {name:"allorigins",fn:u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u)},
+    {name:"codetabs",fn:u=>"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u)}
+  );
+  return list;
+}
+async function fetchRaw(url,timeoutMs){
+  const P=proxyList(url);let err;
+  const order=P.map((_,i)=>i).sort((a,b)=>(a===lastWorking?-1:0)-(b===lastWorking?-1:0));
+  for(const i of order){
+    const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),timeoutMs||25000);
+    try{
+      const r=await fetch(P[i].fn(url),{signal:ctl.signal,credentials:"omit",redirect:"follow"});
+      clearTimeout(t);
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      const blob=await r.blob();
+      lastWorking=i;
+      return{blob,type:r.headers.get("content-type")||blob.type||"",via:P[i].name,finalUrl:r.url||url};
+    }catch(e){clearTimeout(t);err=e}
+  }
+  throw err||new Error("fetch failed");
+}
+async function fetchText(url){const r=await fetchRaw(url);return{text:await r.blob.text(),via:r.via,finalUrl:r.finalUrl}}
+
+/* ---------- viewer + capture bridge ----------
+   The preview iframe is sandboxed with an opaque origin, so the parent cannot
+   read its DOM. Instead a bridge script injected into the rendered page
+   serializes the live DOM (after JS ran) and postMessages it back. */
+const BRIDGE="<script>(function(){"+
+"document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'';if(/^(mailto:|tel:|javascript:)/i.test(h))return;e.preventDefault();if(h[0]==='#'){var t=document.getElementById(h.slice(1));t&&t.scrollIntoView({behavior:'smooth'});return}parent.postMessage({pvNav:a.href},'*')},true);"+
+"function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}"+
+"async function settle(){try{await Promise.race([document.fonts.ready,sleep(2500)])}catch(e){}"+
+" await new Promise(function(res){var last=Date.now(),t0=Date.now();var mo=new MutationObserver(function(){last=Date.now()});try{mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true})}catch(e){res();return}var iv=setInterval(function(){if(Date.now()-last>600||Date.now()-t0>6000){clearInterval(iv);mo.disconnect();res()}},150)});"+
+" var imgs=[].slice.call(document.images);await Promise.race([Promise.all(imgs.map(function(im){return im.complete?1:new Promise(function(r){im.onload=im.onerror=r})})),sleep(3000)]);await sleep(350)}"+
+"async function autoScroll(){var H=Math.max(document.body?document.body.scrollHeight:0,document.documentElement.scrollHeight);var step=Math.max(300,innerHeight*0.8);for(var y=0;y<H;y+=step){scrollTo(0,y);await sleep(160)}scrollTo(0,0);await sleep(300)}"+
+"function capture(){var clone=document.documentElement.cloneNode(true);"+
+" var live=document.querySelectorAll('*'),copy=clone.querySelectorAll('*');"+
+" var pseudoCss='',pn=0;"+
+" for(var i=0;i<live.length;i++){var el=live[i],ce=copy[i];if(!ce)continue;"+
+"  if(el.tagName==='INPUT'){if(el.type==='checkbox'||el.type==='radio'){if(el.checked)ce.setAttribute('checked','');else ce.removeAttribute('checked')}else if(el.type!=='password'&&el.type!=='file')ce.setAttribute('value',el.value)}"+
+"  if(el.tagName==='TEXTAREA')ce.textContent=el.value;"+
+"  if(el.tagName==='SELECT'){for(var j=0;j<el.options.length;j++){if(ce.options[j]){if(el.options[j].selected)ce.options[j].setAttribute('selected','');else ce.options[j].removeAttribute('selected')}}}"+
+"  if(el.tagName==='CANVAS'){try{var img=document.createElement('img');img.src=el.toDataURL('image/png');img.setAttribute('style',el.getAttribute('style')||'');img.width=el.width;img.height=el.height;ce.replaceWith(img)}catch(e){}}"+
+"  if(el.shadowRoot){try{var tpl=document.createElement('template');tpl.setAttribute('shadowrootmode','open');tpl.innerHTML=el.shadowRoot.innerHTML;ce.insertBefore(tpl,ce.firstChild)}catch(e){}}"+
+"  try{var cs=getComputedStyle(el);var bg=cs.backgroundImage;"+
+"   if(bg&&bg!=='none'&&bg.indexOf('url(')>-1&&!(ce.getAttribute('style')||'').match(/background/)){ce.style.backgroundImage=bg}"+
+"   ['::before','::after'].forEach(function(p){var ps=getComputedStyle(el,p);if(ps&&ps.backgroundImage&&ps.backgroundImage.indexOf('url(')>-1){var cls='pv-pseudo-'+(pn++);ce.classList.add(cls);pseudoCss+='.'+cls+p+'{background-image:'+ps.backgroundImage+' !important}';}});"+
+"  }catch(e){}}"+
+" var dead=clone.querySelectorAll('base,script[data-pv-bridge]');for(var k=0;k<dead.length;k++)dead[k].remove();"+
+" if(pseudoCss){var st=document.createElement('style');st.textContent=pseudoCss;(clone.querySelector('head')||clone).appendChild(st)}"+
+" return '<!DOCTYPE html>\\n'+clone.outerHTML}"+
+"addEventListener('message',async function(e){if(!e.data||!e.data.pvCapture)return;var id=e.data.pvCapture;"+
+" try{await settle();await autoScroll();await settle();parent.postMessage({pvCaptureResult:id,html:capture(),title:document.title,url:location.href},'*')}"+
+" catch(err){parent.postMessage({pvCaptureResult:id,error:String(err&&err.message||err)},'*')}});"+
+"})();<\/script>";
 function prep(html,url){
-  html=html.replace(/<meta[^>]+http-equiv=["']?content-security-policy[^>]*>/gi,'').replace(/<base\b[^>]*>/gi,'');
-  const vp=/name=["']viewport["']/i.test(html)?'':'<meta name="viewport" content="width=device-width,initial-scale=1">';
-  const inj=`<base href="${url}">${vp}${BRIDGE}`;
+  html=html.replace(/<meta[^>]+http-equiv=["']?content-security-policy[^>]*>/gi,"").replace(/<base\b[^>]*>/gi,"");
+  const vp=/name=["']viewport["']/i.test(html)?"":'<meta name="viewport" content="width=device-width,initial-scale=1">';
+  const inj='<base href="'+url.replace(/"/g,"&quot;")+'">'+vp+BRIDGE.replace("<script>","<script data-pv-bridge>");
   return /<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+inj):inj+html;
 }
+let loadSeq=0;
 async function load(url){
-  if(!url){log('Invalid URL',1);return}
-  cur=url;$('#url').value=url;$('#empty').style.display='none';$('#spin').classList.add('on');
+  if(!url){log("Invalid URL",1);return}
+  cur=url;$("#url").value=url;$("#empty").style.display="none";$("#spin").classList.add("on");
+  const seq=++loadSeq;
   try{
-    if(mode==='live'){$('#fr').removeAttribute('srcdoc');$('#fr').src=url;log('Live iframe → '+url+' (blocked if the site forbids framing)')}
-    else{log('Fetching '+url);const h=await get(url);$('#fr').srcdoc=prep(h,url);log('Rendered '+(h.length/1024|0)+' KB')}
-  }catch(e){log('Load failed: '+e.message+' — try Live mode or a custom proxy',1)}
-  setTimeout(()=>$('#spin').classList.remove('on'),600);
-}
-$('#go').onclick=()=>load(norm());
-$('#url').onkeydown=e=>e.key==='Enter'&&load(norm());
-addEventListener('message',e=>{if(e.data&&e.data.pv){load(e.data.pv)}});
-
-/* ---------- ZIP downloader ---------- */
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let active=0;async function slot(fn){while(active>=6)await sleep(40);active++;try{return await fn()}finally{active--}}
-const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33)^s.charCodeAt(i);return(h>>>0).toString(36)};
-
-async function download(){
-  const base=norm();if(!base){log('Enter a URL first',1);return}
-  const btn=$('#dl');btn.disabled=true;$('#pb').style.width='3%';$('#log').innerHTML='';
-  const keepJs=$('#keepjs').checked;
-  try{
-    log('Downloading HTML…');
-    const html=await get(base);
-    const doc=new DOMParser().parseFromString(html,'text/html');
-    const zip=new JSZip(),map=new Map(),tasks=[],failed=new Map();let doneN=0;
-
-    const grab=(u,b)=>{
-      if(!u||/^\s*(data:|blob:|#|javascript:|mailto:|tel:|about:)/i.test(u))return null;
-      let a;try{a=new URL(u.trim(),b);a.hash=''}catch{return null}
-      if(!/^https?:$/.test(a.protocol))return null;
-      a=a.href;if(map.has(a))return map.get(a);
-      let p=new URL(a).pathname.split('/').pop()||'file';let ext=(p.match(/\.[a-z0-9]{1,5}$/i)||[''])[0];
-      const stem=p.replace(/\.[^.]*$/,'').replace(/[^\w-]+/g,'_').slice(0,32)||'f';
-      const name=stem+'-'+hash(a)+ext;map.set(a,name);
-      tasks.push((async()=>{
-        try{
-          const blob=await slot(()=>get(a,'blob'));
-          if(blob.size>30e6)throw new Error('>30MB');
-          if(/css/.test(blob.type)||/\.css$/i.test(ext)){zip.file('assets/'+name,await css(await blob.text(),a))}
-          else zip.file('assets/'+name,blob);
-        }catch(e){failed.set(name,a);log('✗ '+a.slice(0,70)+' ('+e.message+')',1)}
-        doneN++;$('#pb').style.width=Math.min(88,5+doneN/Math.max(tasks.length,1)*83)+'%';
-      })());
-      return name;
-    };
-    async function css(text,b,pre=''){
-      const re=/url\(\s*(['"]?)(.*?)\1\s*\)|@import\s+(['"])(.*?)\3/g;
-      const ms=[...text.matchAll(re)];const outs=ms.map(m=>grab(m[2]||m[4],b));let i=0;
-      return text.replace(re,(m0,q,u,q2,u2)=>{const o=outs[i++];if(!o)return m0;return u2?`@import "${pre+o}"`:`url("${pre+o}")`});
+    if(mode==="live"){
+      curRendered=false;$("#fr").removeAttribute("srcdoc");$("#fr").src=url;
+      log("Live iframe → "+url+" (blank if the site forbids framing; Rendered mode fixes that)");
+    }else{
+      log("Fetching "+url+" …");
+      const r=await fetchText(url);
+      if(seq!==loadSeq)return;
+      curRendered=true;$("#fr").removeAttribute("src");$("#fr").srcdoc=prep(r.text,url);
+      log("Rendered "+Math.round(r.text.length/1024)+" KB via "+r.via);
     }
-    const set=(el,at)=>{const o=grab(el.getAttribute(at),base);if(o)el.setAttribute(at,'assets/'+o)};
-    const srcset=el=>{const v=el.getAttribute('srcset');if(!v)return;el.setAttribute('srcset',v.split(',').map(x=>{const [u,...r]=x.trim().split(/\s+/);const o=grab(u,base);return(o?'assets/'+o:u)+(r.length?' '+r.join(' '):'')}).join(', '))};
-
-    doc.querySelectorAll('base,meta[http-equiv="Content-Security-Policy" i]').forEach(e=>e.remove());
-    doc.querySelectorAll('[integrity]').forEach(e=>e.removeAttribute('integrity'));
-    doc.querySelectorAll('[crossorigin]').forEach(e=>e.removeAttribute('crossorigin'));
-    doc.querySelectorAll('link[href]').forEach(l=>{if(/stylesheet|icon|preload|modulepreload|manifest/i.test(l.rel))set(l,'href')});
-    doc.querySelectorAll('script[src]').forEach(s=>keepJs?set(s,'src'):s.remove());
-    if(!keepJs)doc.querySelectorAll('script').forEach(s=>s.remove());
-    doc.querySelectorAll('img,source,video,audio,track,embed,input[type=image]').forEach(e=>{set(e,'src');srcset(e)});
-    doc.querySelectorAll('video[poster]').forEach(e=>set(e,'poster'));
-    doc.querySelectorAll('[data-src],[data-bg],[data-poster],[data-background-image]').forEach(e=>['data-src','data-bg','data-poster','data-background-image'].forEach(a=>{if(e.hasAttribute(a))set(e,a)}));
-    doc.querySelectorAll('[data-srcset]').forEach(e=>{const v=e.getAttribute('data-srcset');e.setAttribute('srcset',v);srcset(e)});
-    tasks.push(...[...doc.querySelectorAll('style')].map(async s=>{s.textContent=await css(s.textContent,base,'assets/')}));
-    tasks.push(...[...doc.querySelectorAll('[style*="url("]')].map(async e=>{e.setAttribute('style',await css(e.getAttribute('style'),base,'assets/'))}));
-
-    log('Found '+tasks.length+'+ assets, downloading…');
-    let n=0;while(n<tasks.length){const cur=tasks.slice(n);n=tasks.length;await Promise.all(cur)}
-
-    let out='<!DOCTYPE html>\n'+doc.documentElement.outerHTML;
-    failed.forEach((abs,name)=>{out=out.split('assets/'+name).join(abs)});
-    zip.file('index.html',out);
-    const host=new URL(base).hostname.replace(/^www\./,'');
-    zip.file('README.txt',`Cloned from ${base}\nRun locally:  python -m http.server 8000   → http://localhost:8000\nOr: npx serve .\nNote: ES-module imports and runtime-fetched assets (API/JSON, lazy chunks) may still point at the original site.\n`);
-    log('Zipping…');
-    const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'},m=>$('#pb').style.width=(88+m.percent*.12)+'%');
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=host+'-homepage.zip';a.click();
-    log(`✓ Done — ${map.size-failed.size}/${map.size} assets, ${(blob.size/1048576).toFixed(1)} MB`);
-  }catch(e){log('Download failed: '+e.message+' — try a custom proxy in Advanced',1);$('#pb').style.width='0'}
-  btn.disabled=false;
+  }catch(e){
+    curRendered=false;
+    log("Load failed: "+e.message+(C.isLocalUrl(url)?" — is your local server running? If the browser blocked private-network access, use the Exact Capture bookmarklet on the localhost page.":" — try Live mode or a custom proxy."),1);
+  }
+  setTimeout(()=>$("#spin").classList.remove("on"),700);
 }
-$('#dl').onclick=download;
+$("#go").onclick=()=>load(C.norm($("#url").value));
+$("#url").onkeydown=e=>{if(e.key==="Enter")load(C.norm($("#url").value))};
+addEventListener("message",e=>{
+  if(e.source!==$("#fr").contentWindow)return;
+  if(e.data&&e.data.pvNav)load(e.data.pvNav);
+});
+function captureRendered(timeoutMs){
+  return new Promise((resolve,reject)=>{
+    const id="pv"+Date.now()+Math.random().toString(36).slice(2);
+    const t=setTimeout(()=>{removeEventListener("message",h);reject(new Error("rendered capture timed out"))},timeoutMs||45000);
+    function h(e){
+      if(e.source!==$("#fr").contentWindow||!e.data||e.data.pvCaptureResult!==id)return;
+      clearTimeout(t);removeEventListener("message",h);
+      if(e.data.error)reject(new Error(e.data.error));else resolve(e.data);
+    }
+    addEventListener("message",h);
+    $("#fr").contentWindow.postMessage({pvCapture:id},"*");
+  });
+}
+async function ensureRendered(url){
+  if(cur!==url||!curRendered||mode!=="render"){
+    mode="render";[...$("#modes").children].forEach(x=>x.classList.toggle("on",x.dataset.m==="render"));
+    await load(url);
+    await sleep(1200);
+  }
+  if(!curRendered)throw new Error("could not render the page for capture");
+}
+</script>
+
+<script>
+"use strict";
+/* ---------- exact downloader pipeline ----------
+   Phase 1: scan HTML/CSS/JS/manifest/SVG recursively, register + fetch every asset.
+   Phase 2: rewrite references (ZIP paths or single-file data URIs), assemble output. */
+const opts=()=>({
+  keepJs:$("#keepjs").checked,
+  noTrack:$("#notrack").checked,
+  media:$("#media").checked,
+  maxBytes:Math.max(1,+$("#maxmb").value||25)*1048576
+});
+let queueActive=0;const queueWait=[];
+function slot(fn){
+  return new Promise((res,rej)=>{
+    const run=async()=>{queueActive++;try{res(await fn())}catch(e){rej(e)}finally{queueActive--;const n=queueWait.shift();if(n)n()}};
+    if(queueActive<6)run();else queueWait.push(run);
+  });
+}
+async function sha256(blob){
+  try{
+    if(!crypto||!crypto.subtle)return"";
+    const buf=await crypto.subtle.digest("SHA-256",await blob.arrayBuffer());
+    return[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  }catch(e){return""}
+}
+async function blobToDataUri(blob){
+  const buf=new Uint8Array(await blob.arrayBuffer());
+  let bin="";const CH=0x8000;
+  for(let i=0;i<buf.length;i+=CH)bin+=String.fromCharCode.apply(null,buf.subarray(i,i+CH));
+  return "data:"+(blob.type||"application/octet-stream")+";base64,"+btoa(bin);
+}
+const SKIP_RE=/^\s*(data:|blob:|#|javascript:|mailto:|tel:|sms:|about:|chrome:|moz-extension:)/i;
+
+class Downloader{
+  constructor(baseUrl,o,harMap){
+    this.base=baseUrl;this.o=o;this.har=harMap||null;
+    this.entries=new Map();this.tasks=[];this.done=0;this.htmlDocs=[];
+  }
+  progress(){
+    const total=Math.max(this.entries.size,1);
+    $("#pb").style.width=Math.min(88,4+this.done/total*84)+"%";
+  }
+  register(rawUrl,base,hint){
+    if(!rawUrl||SKIP_RE.test(rawUrl))return null;
+    let abs;try{const u=new URL(String(rawUrl).trim(),base||this.base);u.hash="";abs=u.href}catch(e){return null}
+    if(!/^https?:$/.test(new URL(abs).protocol))return null;
+    if(this.o.noTrack&&C.isTracker(abs))return null;
+    if(this.entries.has(abs))return this.entries.get(abs);
+    const kind=C.kindOf(abs,"",hint);
+    const entry={url:abs,kind,path:"assets/"+kind+"/"+C.fileNameFor(abs,""),status:"pending",blob:null,type:"",size:0,sha:"",error:"",text:null,doc:null,depth:0};
+    this.entries.set(abs,entry);
+    if((kind==="media")&&!this.o.media){entry.status="skipped";entry.error="media not included (option off)";this.done++;return entry}
+    if(kind==="js"&&!this.o.keepJs){entry.status="skipped";entry.error="JavaScript removed (option off)";this.done++;return entry}
+    this.tasks.push(slot(()=>this.fetchEntry(entry)).then(()=>{this.done++;this.progress()}));
+    return entry;
+  }
+  async fetchEntry(entry){
+    try{
+      let blob,type="";
+      if(this.har&&this.har.has(entry.url)){
+        const h=this.har.get(entry.url);blob=h.blob;type=h.type;
+      }else if(this.har){
+        throw new Error("not in HAR capture");
+      }else{
+        const r=await fetchRaw(entry.url);blob=r.blob;type=r.type;
+      }
+      if(blob.size>this.o.maxBytes)throw new Error("larger than max file size ("+(blob.size/1048576).toFixed(1)+" MB)");
+      entry.blob=blob;entry.type=type||blob.type||"";entry.size=blob.size;entry.status="ok";
+      const realKind=C.kindOf(entry.url,entry.type,entry.kind);
+      if(realKind!==entry.kind){entry.kind=realKind;entry.path="assets/"+realKind+"/"+C.fileNameFor(entry.url,entry.type)}
+      entry.sha=await sha256(blob);
+      /* recursive discovery inside text assets */
+      if(entry.kind==="css"||entry.kind==="js"||entry.kind==="pages"||/svg|manifest|json/.test(entry.type)||/\.(svg|webmanifest)$/i.test(entry.url)){
+        entry.text=await blob.text();
+        this.scanText(entry);
+      }
+    }catch(e){
+      entry.status="failed";entry.error=e.message||String(e);
+      log("✗ "+entry.url.slice(0,84)+" ("+entry.error+")",1);
+    }
+  }
+  scanText(entry){
+    const t=entry.text||"";
+    if(entry.kind==="css"){
+      C.extractCssRefs(t).forEach(u=>this.register(u,entry.url));
+    }else if(entry.kind==="js"){
+      C.extractJsRefs(t).forEach(r=>{
+        if(/^[a-z@][\w@./-]*$/i.test(r.url)&&!r.url.startsWith(".")&&!r.url.startsWith("/")&&!/^https?:/i.test(r.url))return; /* bare package import */
+        this.register(r.url,entry.url,r.kind);
+      });
+    }else if(entry.kind==="pages"&&entry.depth<2){
+      const doc=new DOMParser().parseFromString(t,"text/html");
+      entry.doc=doc;this.scanDoc(doc,entry.url,entry.depth+1);
+    }else if(/manifest|json/.test(entry.type)||/webmanifest$/i.test(entry.url)){
+      try{const j=JSON.parse(t);(j.icons||[]).forEach(ic=>ic&&ic.src&&this.register(ic.src,entry.url,"images"));
+        (j.screenshots||[]).forEach(s=>s&&s.src&&this.register(s.src,entry.url,"images"));}catch(e){}
+    }else if(/svg/.test(entry.type)||/\.svg$/i.test(entry.url)){
+      const re=/(?:href|xlink:href)\s*=\s*["']([^"']+)["']/gi;let m;
+      while((m=re.exec(t)))if(!m[1].startsWith("#"))this.register(m[1],entry.url,"images");
+    }
+  }
+  scanDoc(doc,base,depth){
+    const reg=(u,hint)=>this.register(u,base,hint);
+    doc.querySelectorAll("link[href]").forEach(l=>{
+      const rel=(l.rel||"").toLowerCase();
+      if(/stylesheet/.test(rel))reg(l.getAttribute("href"),"css");
+      else if(/icon|apple-touch|mask-icon/.test(rel))reg(l.getAttribute("href"),"images");
+      else if(/manifest/.test(rel))reg(l.getAttribute("href"),"other");
+      else if(/preload|modulepreload|prefetch/.test(rel)){
+        const as=(l.getAttribute("as")||"").toLowerCase();
+        reg(l.getAttribute("href"),as==="style"?"css":as==="script"?"js":as==="font"?"fonts":as==="image"?"images":as==="video"||as==="audio"?"media":"");
+      }
+    });
+    if(this.o.keepJs)doc.querySelectorAll("script[src]").forEach(s=>reg(s.getAttribute("src"),"js"));
+    doc.querySelectorAll("img,source,video,audio,track,embed,input[type=image]").forEach(el=>{
+      const hint=el.tagName==="VIDEO"||el.tagName==="AUDIO"?"media":"images";
+      if(el.getAttribute("src"))reg(el.getAttribute("src"),el.tagName==="TRACK"?"other":hint);
+      ["srcset","data-srcset","data-lazy-srcset"].forEach(a=>{
+        const v=el.getAttribute(a);if(v)C.parseSrcset(v).forEach(c=>reg(c.url,"images"));
+      });
+    });
+    doc.querySelectorAll("video[poster]").forEach(el=>reg(el.getAttribute("poster"),"images"));
+    doc.querySelectorAll("object[data]").forEach(el=>reg(el.getAttribute("data"),""));
+    doc.querySelectorAll("iframe[src]").forEach(el=>{const e=reg(el.getAttribute("src"),"pages");if(e)e.depth=depth||0});
+    doc.querySelectorAll("image,use").forEach(el=>{
+      const h=el.getAttribute("href")||el.getAttribute("xlink:href");
+      if(h&&!h.startsWith("#"))reg(h,"images");
+    });
+    doc.querySelectorAll("meta[content]").forEach(m=>{
+      const p=((m.getAttribute("property")||"")+" "+(m.getAttribute("name")||"")).toLowerCase();
+      if(/og:image|twitter:image|og:video|twitter:player:stream|msapplication-tileimage/.test(p))reg(m.getAttribute("content"),/video|stream/.test(p)?"media":"images");
+    });
+    const lazyAttrs=["data-src","data-bg","data-background","data-background-image","data-poster","data-lazy-src","data-original","data-image"];
+    doc.querySelectorAll(lazyAttrs.map(a=>"["+a+"]").join(",")).forEach(el=>{
+      lazyAttrs.forEach(a=>{const v=el.getAttribute(a);if(v&&!/^\s*(data:|#)/.test(v))reg(v,"images")});
+    });
+    doc.querySelectorAll("style").forEach(s=>C.extractCssRefs(s.textContent).forEach(u=>reg(u,"")));
+    doc.querySelectorAll("[style]").forEach(el=>{
+      const v=el.getAttribute("style")||"";
+      if(v.indexOf("url(")>-1)C.extractCssRefs(v).forEach(u=>reg(u,"images"));
+    });
+    if(this.o.keepJs)doc.querySelectorAll("script:not([src])").forEach(s=>{
+      C.extractJsRefs(s.textContent).forEach(r=>{
+        if(/^\.?\//.test(r.url)||/^https?:/i.test(r.url))reg(r.url,r.kind);
+      });
+    });
+  }
+  async drain(){
+    let n=0;
+    while(n<this.tasks.length){const batch=this.tasks.slice(n);n=this.tasks.length;await Promise.all(batch)}
+  }
+  /* reference to an entry from a file living in fromDir ("" = root) */
+  async ref(entry,fromDir){
+    if(!entry)return null;
+    if(entry.status!=="ok")return entry.url; /* failed/skipped: keep original absolute URL */
+    if(output==="zip")return C.relPath(fromDir,entry.path);
+    if(!entry.dataUri)entry.dataUri=await blobToDataUri(await this.finalBlob(entry));
+    return entry.dataUri;
+  }
+  async rewriteCssText(css,base,fromDir){
+    const re=/url\(\s*(['"]?)([^'")]+)\1\s*\)|@import\s+(?:url\(\s*)?(['"])([^'"]+)\3/gi;
+    const matches=[...String(css).matchAll(re)];
+    const outs=[];
+    for(const m of matches){
+      const u=(m[2]||m[4]||"").trim();
+      const e=this.lookup(u,base);
+      outs.push(e?await this.ref(e,fromDir):null);
+    }
+    let i=0;
+    return String(css).replace(re,(whole,q,u,q2,u2)=>{
+      const o=outs[i++];
+      if(!o)return whole;
+      return u2?('@import "'+o+'"'):('url("'+o+'")');
+    });
+  }
+  async rewriteJsText(js,base,fromDir){
+    let out=String(js);
+    const refs=C.extractJsRefs(out);
+    for(const r of refs){
+      const e=this.lookup(r.url,base);
+      if(!e||e.status!=="ok")continue;
+      let replacement;
+      if(output==="zip")replacement=C.relPath(fromDir,e.path);
+      else replacement=await this.ref(e,fromDir);
+      /* module specifiers need ./ prefix when relative */
+      if(output==="zip"&&r.kind==="js"&&!/^\.\.?\//.test(replacement))replacement="./"+replacement;
+      out=out.split("'"+r.url+"'").join("'"+replacement+"'")
+             .split('"'+r.url+'"').join('"'+replacement+'"')
+             .split("`"+r.url+"`").join("`"+replacement+"`");
+    }
+    return out;
+  }
+  lookup(rawUrl,base){
+    if(!rawUrl||SKIP_RE.test(rawUrl))return null;
+    try{const u=new URL(String(rawUrl).trim(),base||this.base);u.hash="";return this.entries.get(u.href)||null}catch(e){return null}
+  }
+  async finalBlob(entry){
+    if(entry.final)return entry.final;
+    let blob=entry.blob;
+    const fromDir=entry.path.split("/").slice(0,-1).join("/");
+    if(entry.kind==="css"&&entry.text!=null){
+      blob=new Blob([await this.rewriteCssText(entry.text,entry.url,fromDir)],{type:"text/css"});
+    }else if(entry.kind==="js"&&entry.text!=null){
+      blob=new Blob([await this.rewriteJsText(entry.text,entry.url,fromDir)],{type:"text/javascript"});
+    }else if(entry.kind==="pages"&&entry.doc){
+      blob=new Blob([await this.rewriteDoc(entry.doc,entry.url,fromDir)],{type:"text/html"});
+    }else if((/manifest|json/.test(entry.type)||/webmanifest$/i.test(entry.url))&&entry.text!=null){
+      try{
+        const j=JSON.parse(entry.text);
+        for(const list of [j.icons||[],j.screenshots||[]])
+          for(const ic of list){if(ic&&ic.src){const e=this.lookup(ic.src,entry.url);if(e)ic.src=await this.ref(e,fromDir)}}
+        blob=new Blob([JSON.stringify(j,null,2)],{type:"application/json"});
+      }catch(e){}
+    }else if((/svg/.test(entry.type)||/\.svg$/i.test(entry.url))&&entry.text!=null){
+      let t=entry.text;
+      const re=/(href|xlink:href)\s*=\s*(["'])([^"']+)\2/gi;const ms=[...t.matchAll(re)];const outs=[];
+      for(const m of ms){const e=m[3].startsWith("#")?null:this.lookup(m[3],entry.url);outs.push(e?await this.ref(e,fromDir):null)}
+      let i=0;t=t.replace(re,(w,a,q,u)=>{const o=outs[i++];return o?(a+"="+q+o+q):w});
+      blob=new Blob([t],{type:"image/svg+xml"});
+    }
+    entry.final=blob;return blob;
+  }
+  async rewriteDoc(doc,base,fromDir){
+    const o=this.o;
+    doc.querySelectorAll("base,meta[http-equiv='Content-Security-Policy' i],script[data-pv-bridge]").forEach(e=>e.remove());
+    doc.querySelectorAll("[integrity],[crossorigin]").forEach(e=>{e.removeAttribute("integrity");e.removeAttribute("crossorigin")});
+    if(o.noTrack)doc.querySelectorAll("script[src],link[href],img[src],iframe[src]").forEach(e=>{
+      const u=e.getAttribute("src")||e.getAttribute("href")||"";
+      if(C.isTracker(u))e.remove();
+    });
+    if(!o.keepJs)doc.querySelectorAll("script").forEach(e=>e.remove());
+    const setAttr=async(el,attr,hint)=>{
+      const v=el.getAttribute(attr);if(!v)return;
+      const e=this.lookup(v,base);if(!e)return;
+      el.setAttribute(attr,await this.ref(e,fromDir));
+    };
+    /* stylesheets: inline for single-file, path for ZIP */
+    for(const l of[...doc.querySelectorAll("link[href]")]){
+      const rel=(l.rel||"").toLowerCase();
+      const e=this.lookup(l.getAttribute("href"),base);
+      if(!e)continue;
+      if(output==="single"&&/stylesheet/.test(rel)&&e.status==="ok"){
+        const st=doc.createElement("style");
+        st.textContent=await this.rewriteCssText(e.text||"",e.url,"");
+        l.replaceWith(st);
+      }else if(/stylesheet|icon|apple-touch|mask-icon|manifest|preload|modulepreload|prefetch/.test(rel)){
+        l.setAttribute("href",await this.ref(e,fromDir));
+      }
+    }
+    for(const s of[...doc.querySelectorAll("script[src]")]){
+      const e=this.lookup(s.getAttribute("src"),base);
+      if(!e)continue;
+      if(output==="single"&&e.status==="ok"){
+        const code=await this.rewriteJsText(e.text||"",e.url,"");
+        s.removeAttribute("src");
+        s.textContent=code.replace(/<\/script/gi,"<\\/script");
+      }else s.setAttribute("src",await this.ref(e,fromDir));
+    }
+    const els=[...doc.querySelectorAll("img,source,video,audio,track,embed,input[type=image],object,iframe,image,use")];
+    for(const el of els){
+      if(el.getAttribute("src"))await setAttr(el,"src");
+      if(el.getAttribute("data"))await setAttr(el,"data");
+      if(el.getAttribute("poster"))await setAttr(el,"poster");
+      const href=el.getAttribute("href")||el.getAttribute("xlink:href");
+      if(href&&!href.startsWith("#")){
+        const e=this.lookup(href,base);
+        if(e){const r=await this.ref(e,fromDir);el.setAttribute("href",r);if(el.hasAttribute("xlink:href"))el.setAttribute("xlink:href",r)}
+      }
+      for(const a of["srcset","data-srcset","data-lazy-srcset"]){
+        const v=el.getAttribute(a);if(!v)continue;
+        const cands=C.parseSrcset(v);const out=[];
+        for(const c of cands){
+          const e=this.lookup(c.url,base);
+          out.push({url:e?await this.ref(e,fromDir):c.url,desc:c.desc});
+        }
+        el.setAttribute(a==="srcset"?"srcset":a,C.buildSrcset(out));
+      }
+    }
+    const lazyAttrs=["data-src","data-bg","data-background","data-background-image","data-poster","data-lazy-src","data-original","data-image"];
+    for(const el of doc.querySelectorAll(lazyAttrs.map(a=>"["+a+"]").join(",")))
+      for(const a of lazyAttrs)if(el.getAttribute(a))await setAttr(el,a);
+    for(const m of doc.querySelectorAll("meta[content]")){
+      const p=((m.getAttribute("property")||"")+" "+(m.getAttribute("name")||"")).toLowerCase();
+      if(/og:image|twitter:image|og:video|twitter:player:stream|msapplication-tileimage/.test(p))await setAttr(m,"content");
+    }
+    for(const s of doc.querySelectorAll("style"))
+      s.textContent=await this.rewriteCssText(s.textContent,base,fromDir);
+    for(const el of doc.querySelectorAll("[style]")){
+      const v=el.getAttribute("style")||"";
+      if(v.indexOf("url(")>-1)el.setAttribute("style",await this.rewriteCssText(v,base,fromDir));
+    }
+    if(o.keepJs)for(const s of doc.querySelectorAll("script:not([src])"))
+      s.textContent=await this.rewriteJsText(s.textContent,base,fromDir);
+    return "<!DOCTYPE html>\n"+doc.documentElement.outerHTML;
+  }
+  report(sourceUrl,engineUsed){
+    const list=[...this.entries.values()];
+    return{
+      tool:"PocketView",version:"2.0.0",source:sourceUrl,engine:engineUsed,output,
+      capturedAt:new Date().toISOString(),
+      assetsTotal:list.length,
+      assetsOk:list.filter(e=>e.status==="ok").length,
+      assetsFailed:list.filter(e=>e.status==="failed").length,
+      assetsSkipped:list.filter(e=>e.status==="skipped").length,
+      bytesDownloaded:list.reduce((a,e)=>a+(e.size||0),0),
+      assets:list.map(e=>({url:e.url,path:e.status==="ok"?e.path:null,kind:e.kind,status:e.status,size:e.size||0,sha256:e.sha||null,error:e.error||null}))
+    };
+  }
+}
+</script>
+
+<script>
+"use strict";
+function saveBlob(blob,name){
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+async function assemble(dl,doc,base,engineUsed){
+  const host=new URL(base).hostname.replace(/^www\./,"")||"site";
+  const html=await dl.rewriteDoc(doc,base,"");
+  const rep=dl.report(base,engineUsed);
+  if(output==="single"){
+    const blob=new Blob([html],{type:"text/html"});
+    saveBlob(blob,host+"-landing-exact.html");
+    return{rep,size:blob.size,name:host+"-landing-exact.html"};
+  }
+  if(typeof JSZip==="undefined")throw new Error("JSZip library did not load (offline?). Single-file HTML mode still works.");
+  const zip=new JSZip();
+  zip.file("index.html",html);
+  for(const e of dl.entries.values()){
+    if(e.status!=="ok")continue;
+    zip.file(e.path,await dl.finalBlob(e));
+  }
+  const files=C.installFiles(host,base);
+  Object.keys(files).forEach(k=>zip.file(k,files[k]));
+  zip.file("pocketview-manifest.json",JSON.stringify(rep,null,2));
+  log("Zipping "+rep.assetsOk+" assets …");
+  const blob=await zip.generateAsync({type:"blob",compression:"DEFLATE",compressionOptions:{level:6}},
+    m=>{$("#pb").style.width=(88+m.percent*0.12)+"%"});
+  saveBlob(blob,host+"-landing.zip");
+  return{rep,size:blob.size,name:host+"-landing.zip"};
+}
+function showReport(r,engineUsed){
+  const rep=r.rep,el=$("#report");
+  el.style.display="block";
+  el.innerHTML="<b>✓ "+r.name+"</b> ("+(r.size/1048576).toFixed(2)+" MB)<br>"+
+    "Engine: "+engineUsed+" · Assets: <b>"+rep.assetsOk+"/"+rep.assetsTotal+"</b> exact"+
+    (rep.assetsFailed?" · "+rep.assetsFailed+" kept as original links":"")+
+    (rep.assetsSkipped?" · "+rep.assetsSkipped+" skipped by options":"")+
+    (output==="zip"?"<br>Install: unzip → double-click <b>START-WINDOWS.bat</b> (or <b>npm start</b>) → http://localhost:8080":"<br>Open the HTML file in any browser — everything is inside it.");
+  log("✓ Done — "+rep.assetsOk+"/"+rep.assetsTotal+" assets exact, "+(r.size/1048576).toFixed(2)+" MB");
+}
+let busy=false;
+async function download(){
+  if(busy)return;
+  const base=C.norm($("#url").value);
+  if(!base){log("Enter a URL first — example.com or localhost:3000",1);return}
+  busy=true;const btn=$("#dl");btn.disabled=true;
+  $("#pb").style.width="3%";$("#report").style.display="none";
+  try{
+    let html=null,engineUsed="";
+    if(engine==="rendered"||engine==="auto"){
+      try{
+        log("Rendered Exact: loading page, letting JS run, auto-scrolling for lazy assets …");
+        await ensureRendered(base);
+        const cap=await captureRendered();
+        html=cap.html;engineUsed="rendered-exact";
+        log("Captured rendered DOM ("+Math.round(html.length/1024)+" KB) — "+(cap.title||base));
+      }catch(e){
+        if(engine==="rendered")throw e;
+        log("Rendered capture unavailable ("+e.message+"), falling back to Source engine.",1);
+      }
+    }
+    if(!html){
+      log("Source engine: fetching "+base+" …");
+      const r=await fetchText(base);
+      html=r.text;engineUsed="source";
+      log("Fetched "+Math.round(html.length/1024)+" KB via "+r.via);
+    }
+    const doc=new DOMParser().parseFromString(html,"text/html");
+    const dl=new Downloader(base,opts());
+    dl.scanDoc(doc,base,0);
+    log("Deep scan found "+dl.entries.size+" assets so far, downloading (CSS/JS/manifests are scanned recursively) …");
+    await dl.drain();
+    const r=await assemble(dl,doc,base,engineUsed);
+    $("#pb").style.width="100%";
+    showReport(r,engineUsed);
+    if(r.rep.assetsFailed)log("Tip: failed assets kept their original URLs. For login/localhost pages, the Exact Capture bookmarklet below gets them.",1);
+  }catch(e){
+    $("#pb").style.width="0";
+    log("Download failed: "+e.message,1);
+    if(C.isLocalUrl(base))log("Localhost tip: make sure your dev server is running, or open the localhost page and click the Exact Capture bookmarklet — that route cannot be blocked.",1);
+    else log("Tip: try the other engine, a custom proxy, or the Exact Capture bookmarklet on the site itself.",1);
+  }
+  btn.disabled=false;busy=false;
+}
+$("#dl").onclick=download;
+
+/* ---------- HAR import ---------- */
+$("#har").addEventListener("change",async ev=>{
+  const f=ev.target.files[0];if(!f||busy)return;
+  busy=true;$("#dl").disabled=true;$("#pb").style.width="3%";
+  try{
+    const har=JSON.parse(await f.text());
+    const entries=(har.log&&har.log.entries)||[];
+    if(!entries.length)throw new Error("no entries in HAR file");
+    const map=new Map();let main=null;
+    for(const en of entries){
+      const url=en.request&&en.request.url;if(!url||!/^https?:/.test(url))continue;
+      const c=en.response&&en.response.content;if(!c||c.text==null)continue;
+      const type=c.mimeType||"";
+      let blob;
+      if(c.encoding==="base64"){
+        const bin=atob(c.text),arr=new Uint8Array(bin.length);
+        for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+        blob=new Blob([arr],{type});
+      }else blob=new Blob([c.text],{type});
+      const clean=url.split("#")[0];
+      if(!map.has(clean))map.set(clean,{blob,type});
+      if(/text\/html/.test(type)&&(!main||blob.size>main.blob.size))main={url:clean,blob};
+    }
+    if(!main)throw new Error("no HTML page found in HAR");
+    log("HAR: "+map.size+" captured resources, main page "+main.url);
+    const html=await main.blob.text();
+    const doc=new DOMParser().parseFromString(html,"text/html");
+    const dl=new Downloader(main.url,opts(),map);
+    dl.scanDoc(doc,main.url,0);
+    await dl.drain();
+    const r=await assemble(dl,doc,main.url,"har-import");
+    $("#pb").style.width="100%";showReport(r,"har-import");
+  }catch(e){$("#pb").style.width="0";log("HAR import failed: "+e.message,1)}
+  $("#dl").disabled=false;busy=false;ev.target.value="";
+});
+
+/* ---------- Exact Capture bookmarklet ----------
+   Self-contained: runs on the target page itself, so login state, localhost
+   and CORS are non-issues. Inlines same-origin assets; cross-origin assets
+   are inlined when CORS allows, otherwise kept as absolute URLs. */
+function pvBookmarklet(){
+  (async function(){
+    var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var note=document.createElement("div");
+    note.textContent="PocketView Exact Capture: scrolling & capturing…";
+    note.style.cssText="position:fixed;z-index:2147483647;left:50%;top:18px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:12px;font:600 14px system-ui;box-shadow:0 10px 40px rgba(0,0,0,.4)";
+    document.body.appendChild(note);
+    try{
+      try{await Promise.race([document.fonts.ready,sleep(2500)])}catch(e){}
+      var H=Math.max(document.body.scrollHeight,document.documentElement.scrollHeight);
+      for(var y=0;y<H;y+=Math.max(300,innerHeight*0.8)){scrollTo(0,y);await sleep(150)}
+      scrollTo(0,0);await sleep(400);
+      var cache={};
+      function abs(u){try{return new URL(u,location.href).href}catch(e){return null}}
+      async function dataUri(u){
+        var a=abs(u);if(!a||/^(data:|blob:|#)/.test(u))return null;
+        if(cache[a])return cache[a];
+        try{
+          var r=await fetch(a,{credentials:"include"});
+          if(!r.ok)throw new Error(r.status);
+          var b=await r.blob();
+          if(b.size>25*1048576)throw new Error("too big");
+          var d=await new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(fr.result)};fr.onerror=rej;fr.readAsDataURL(b)});
+          cache[a]=d;return d;
+        }catch(e){cache[a]=a;return a}
+      }
+      async function cssInline(css,base){
+        var re=/url\(\s*(['"]?)([^'")]+)\1\s*\)|@import\s+(?:url\(\s*)?(['"])([^'"]+)\3/gi;
+        var ms=[].slice.call(css.matchAll(re)),outs=[];
+        for(var i=0;i<ms.length;i++){
+          var u=(ms[i][2]||ms[i][4]||"").trim();
+          if(ms[i][4]){ /* @import: fetch and inline recursively */
+            try{var r=await fetch(new URL(u,base).href,{credentials:"include"});outs.push(r.ok?await cssInline(await r.text(),new URL(u,base).href):null)}
+            catch(e){outs.push(null)}
+          }else outs.push(await dataUri(new URL(u,base).href));
+        }
+        var k=0;
+        return css.replace(re,function(w,q,u,q2,u2){var o=outs[k++];if(!o)return w;return u2?o:'url("'+o+'")'});
+      }
+      var clone=document.documentElement.cloneNode(true);
+      var live=document.querySelectorAll("*"),copy=clone.querySelectorAll("*"),pseudo="",pn=0;
+      for(var i=0;i<live.length;i++){
+        var el=live[i],ce=copy[i];if(!ce)continue;
+        if(el.tagName==="INPUT"&&el.type!=="password"&&el.type!=="file"){
+          if(el.type==="checkbox"||el.type==="radio"){if(el.checked)ce.setAttribute("checked","");else ce.removeAttribute("checked")}
+          else ce.setAttribute("value",el.value);
+        }
+        if(el.tagName==="TEXTAREA")ce.textContent=el.value;
+        if(el.tagName==="CANVAS"){try{var im=document.createElement("img");im.src=el.toDataURL("image/png");im.width=el.width;im.height=el.height;ce.replaceWith(im)}catch(e){}}
+        if(el.shadowRoot){try{var tpl=document.createElement("template");tpl.setAttribute("shadowrootmode","open");tpl.innerHTML=el.shadowRoot.innerHTML;ce.insertBefore(tpl,ce.firstChild)}catch(e){}}
+        try{
+          var cs=getComputedStyle(el);
+          if(cs.backgroundImage&&cs.backgroundImage.indexOf("url(")>-1&&!/background/.test(ce.getAttribute("style")||""))ce.style.backgroundImage=cs.backgroundImage;
+          ["::before","::after"].forEach(function(p){
+            var ps=getComputedStyle(el,p);
+            if(ps&&ps.backgroundImage&&ps.backgroundImage.indexOf("url(")>-1){
+              var cls="pv-pseudo-"+(pn++);ce.classList.add(cls);
+              pseudo+="."+cls+p+"{background-image:"+ps.backgroundImage+" !important}";
+            }
+          });
+        }catch(e){}
+      }
+      clone.querySelectorAll("base,meta[http-equiv='Content-Security-Policy' i]").forEach(function(e){e.remove()});
+      clone.querySelectorAll("[integrity],[crossorigin]").forEach(function(e){e.removeAttribute("integrity");e.removeAttribute("crossorigin")});
+      if(pseudo){var pst=document.createElement("style");pst.textContent=pseudo;(clone.querySelector("head")||clone).appendChild(pst)}
+      var links=[].slice.call(clone.querySelectorAll("link[href]"));
+      for(var a=0;a<links.length;a++){
+        var l=links[a],rel=(l.rel||"").toLowerCase();
+        if(/stylesheet/.test(rel)){
+          try{
+            var lr=await fetch(abs(l.getAttribute("href")),{credentials:"include"});
+            if(lr.ok){var st=document.createElement("style");st.textContent=await cssInline(await lr.text(),abs(l.getAttribute("href")));l.replaceWith(st);continue}
+          }catch(e){}
+        }
+        if(/stylesheet|icon|manifest|preload/.test(rel)){var d1=await dataUri(l.getAttribute("href"));if(d1)l.setAttribute("href",d1)}
+      }
+      var scripts=[].slice.call(clone.querySelectorAll("script[src]"));
+      for(var b=0;b<scripts.length;b++){
+        var s=scripts[b];
+        try{
+          var sr=await fetch(abs(s.getAttribute("src")),{credentials:"include"});
+          if(sr.ok){s.removeAttribute("src");s.textContent=(await sr.text()).replace(/<\/script/gi,"<\\/script");continue}
+        }catch(e){}
+        s.setAttribute("src",abs(s.getAttribute("src")));
+      }
+      var media=[].slice.call(clone.querySelectorAll("img,source,video,audio,embed,input[type=image]"));
+      for(var c=0;c<media.length;c++){
+        var el2=media[c];
+        if(el2.getAttribute("src")){var d2=await dataUri(el2.getAttribute("src"));if(d2)el2.setAttribute("src",d2)}
+        if(el2.getAttribute("poster")){var d3=await dataUri(el2.getAttribute("poster"));if(d3)el2.setAttribute("poster",d3)}
+        var ss=el2.getAttribute("srcset");
+        if(ss){
+          var parts=ss.split(","),out=[];
+          for(var d=0;d<parts.length;d++){
+            var bits=parts[d].trim().split(/\s+/);
+            if(bits[0])bits[0]=await dataUri(bits[0])||bits[0];
+            out.push(bits.join(" "));
+          }
+          el2.setAttribute("srcset",out.join(", "));
+        }
+        ["data-src","data-bg","data-lazy-src"].forEach(function(at){
+          var v=el2.getAttribute(at);if(v&&v.indexOf("data:")!==0)el2.setAttribute(at,abs(v));
+        });
+      }
+      var styles=[].slice.call(clone.querySelectorAll("style"));
+      for(var e2=0;e2<styles.length;e2++)styles[e2].textContent=await cssInline(styles[e2].textContent,location.href);
+      var styled=[].slice.call(clone.querySelectorAll("[style]"));
+      for(var f=0;f<styled.length;f++){
+        var sv=styled[f].getAttribute("style")||"";
+        if(sv.indexOf("url(")>-1)styled[f].setAttribute("style",await cssInline(sv,location.href));
+      }
+      var html="<!DOCTYPE html>\n<!-- PocketView Exact Capture v2.0.0 from "+location.href+" -->\n"+clone.outerHTML;
+      var blob=new Blob([html],{type:"text/html"});
+      var aEl=document.createElement("a");
+      aEl.href=URL.createObjectURL(blob);
+      aEl.download=(location.hostname||"site").replace(/^www\./,"")+"-landing-exact.html";
+      document.body.appendChild(aEl);aEl.click();aEl.remove();
+      note.textContent="PocketView: exact page downloaded ✓ ("+(blob.size/1048576).toFixed(2)+" MB)";
+      setTimeout(function(){note.remove()},3500);
+    }catch(err){
+      note.textContent="PocketView capture failed: "+(err&&err.message||err);
+      setTimeout(function(){note.remove()},4500);
+    }
+  })();
+}
+const bmCode="javascript:"+encodeURIComponent("("+pvBookmarklet.toString()+")()");
+$("#bm").href=bmCode;
+$("#bm").addEventListener("click",e=>{e.preventDefault();log("Drag the PocketView Exact Capture button to your bookmarks bar, then click it on the target site.")});
+$("#bmCopy").onclick=async()=>{
+  try{await navigator.clipboard.writeText(bmCode);log("Bookmarklet code copied — create a bookmark and paste it as the URL.")}
+  catch(e){log("Copy failed: "+e.message,1)}
+};
+log("PocketView v2.0.0 ready. Paste a URL, preview it, then download the exact landing page.");
 </script>
 </body>
 </html>
