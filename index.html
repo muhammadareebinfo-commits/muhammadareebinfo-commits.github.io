@@ -3,11 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PocketView v2.0.0 — Mobile Viewer &amp; Exact Landing Page Downloader</title>
+<title>PocketView v2.0.1 — Mobile Viewer &amp; Exact Landing Page Downloader</title>
 <meta name="description" content="Preview any site in a phone frame, then download the landing page exactly as rendered: install-ready ZIP or single-file HTML. Localhost supported. Free, no sign-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
 :root{--bg:#07080d;--card:rgba(255,255,255,.05);--bd:rgba(255,255,255,.1);--tx:#eef0f6;--mu:#8b90a3;--ac:#7c5cff;--ac2:#22d3ee}
 *{box-sizing:border-box;margin:0}
@@ -70,7 +69,7 @@ summary{cursor:pointer;padding:4px 0}
 <body>
 <div class="app">
   <aside class="panel">
-    <h1>Pocket<span>View</span><span class="ver">v2.0.0</span></h1>
+    <h1>Pocket<span>View</span><span class="ver">v2.0.1</span></h1>
     <p class="sub">Preview any site in a real phone frame, then download the landing page <b style="color:var(--tx)">exactly as rendered</b> — install-ready ZIP or one single HTML file. Localhost works too.</p>
 
     <label for="url">Website URL</label>
@@ -85,7 +84,8 @@ summary{cursor:pointer;padding:4px 0}
 
     <label>Preview mode</label>
     <div class="seg" id="modes">
-      <button data-m="render" class="on">Rendered (proxy)</button>
+      <button data-m="auto" class="on">Auto (fast)</button>
+      <button data-m="render">Rendered</button>
       <button data-m="live">Live (direct)</button>
     </div>
 
@@ -291,7 +291,7 @@ function installFiles(host,sourceUrl){
 "server.js":serverJs(),
 "START-WINDOWS.bat":"@echo off\r\ncd /d %~dp0\r\nwhere node >nul 2>nul\r\nif %errorlevel%==0 (\r\n  start \"\" http://localhost:8080\r\n  node server.js\r\n) else (\r\n  echo Node.js not found. Trying Python...\r\n  start \"\" http://localhost:8080\r\n  python -m http.server 8080\r\n)\r\npause\r\n",
 "start-mac-linux.sh":"#!/bin/sh\ncd \"$(dirname \"$0\")\"\nif command -v node >/dev/null 2>&1; then\n  (sleep 1; (open http://localhost:8080 2>/dev/null || xdg-open http://localhost:8080 2>/dev/null)) &\n  node server.js\nelse\n  echo \"Node.js not found. Trying Python...\"\n  python3 -m http.server 8080\nfi\n",
-"README.md":"# "+host+" — landing page (PocketView v2.0.0)\n\nDownloaded from: "+sourceUrl+"\n\n## Install & run (pick one)\n\n**Windows:** double-click `START-WINDOWS.bat`\n\n**Mac / Linux:** `sh start-mac-linux.sh`\n\n**Node (any OS):**\n\n```bash\nnpm start\n```\n\nThen open http://localhost:8080\n\nNo dependencies to install — `server.js` uses only Node built-ins. Python fallback is built into the start scripts.\n\n## Structure\n\n- `index.html` — the landing page\n- `assets/css|js|images|fonts|media|pages|other` — every downloaded asset, paths already rewritten\n- `pocketview-manifest.json` — full download report: each asset, size, SHA-256, and anything that could not be fetched (those links still point at the original site)\n\n## Notes\n\n- Serve over http://localhost, do not open index.html as a file:// page — browsers block module scripts and fonts there.\n- Anything that needed a login or a live API on the original site will still call that site.\n"
+"README.md":"# "+host+" — landing page (PocketView v2.0.1)\n\nDownloaded from: "+sourceUrl+"\n\n## Install & run (pick one)\n\n**Windows:** double-click `START-WINDOWS.bat`\n\n**Mac / Linux:** `sh start-mac-linux.sh`\n\n**Node (any OS):**\n\n```bash\nnpm start\n```\n\nThen open http://localhost:8080\n\nNo dependencies to install — `server.js` uses only Node built-ins. Python fallback is built into the start scripts.\n\n## Structure\n\n- `index.html` — the landing page\n- `assets/css|js|images|fonts|media|pages|other` — every downloaded asset, paths already rewritten\n- `pocketview-manifest.json` — full download report: each asset, size, SHA-256, and anything that could not be fetched (those links still point at the original site)\n\n## Notes\n\n- Serve over http://localhost, do not open index.html as a file:// page — browsers block module scripts and fonts there.\n- Anything that needed a login or a live API on the original site will still call that site.\n"
   };
 }
 return{isPrivateHost:isPrivateHost,norm:norm,isLocalUrl:isLocalUrl,parseSrcset:parseSrcset,buildSrcset:buildSrcset,kindOf:kindOf,fileNameFor:fileNameFor,relPath:relPath,extractCssRefs:extractCssRefs,extractJsRefs:extractJsRefs,isTracker:isTracker,installFiles:installFiles,hash36:hash36};
@@ -303,7 +303,8 @@ if(typeof module!=="undefined"&&module.exports)module.exports=PocketViewCore;
 "use strict";
 const $=s=>document.querySelector(s), C=PocketViewCore;
 const DEVICES=[["iPhone 15 Pro",393,852],["Pixel 8",412,915],["Galaxy S",360,780],["iPad mini",744,1133]];
-let dev=0,mode="render",engine="auto",output="zip",cur="",curRendered=false,lastWorking=-1;
+let dev=0,mode="auto",engine="auto",output="zip",cur="",curRendered=false;
+const htmlCache=new Map(); /* url -> {text,via,finalUrl,at} : Download reuses preview fetch */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function log(m,e){const d=document.createElement("div");if(e)d.className="e";d.textContent=m;$("#log").append(d);$("#log").scrollTop=1e9}
 function seg(id,attr,cb){$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;[...$(id).children].forEach(x=>x.classList.toggle("on",x===b));cb(b.dataset[attr])})}
@@ -324,34 +325,80 @@ $("#rot").onchange=layout;addEventListener("resize",layout);layout();
 
 /* ---------- fetching: direct, then proxies (never proxy localhost) ---------- */
 function proxyList(url){
-  const list=[{name:"direct",fn:u=>u}];
-  if(C.isLocalUrl(url))return list;
+  const list=[{id:"direct",name:"direct",fn:u=>u}];
+  if(C.isLocalUrl(url))return list; /* never proxy localhost/private */
   const c=$("#px").value.trim();
-  if(c)list.push({name:"custom proxy",fn:u=>c.replace("{url}",encodeURIComponent(u))});
+  if(c)list.push({id:"custom",name:"custom proxy",fn:u=>c.replace("{url}",encodeURIComponent(u))});
   list.push(
-    {name:"corsproxy.io",fn:u=>"https://corsproxy.io/?url="+encodeURIComponent(u)},
-    {name:"allorigins",fn:u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u)},
-    {name:"codetabs",fn:u=>"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u)}
+    {id:"corsproxy",name:"corsproxy.io",fn:u=>"https://corsproxy.io/?url="+encodeURIComponent(u)},
+    {id:"allorigins",name:"allorigins",fn:u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u)},
+    {id:"codetabs",name:"codetabs",fn:u=>"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u)}
   );
   return list;
 }
-async function fetchRaw(url,timeoutMs){
-  const P=proxyList(url);let err;
-  const order=P.map((_,i)=>i).sort((a,b)=>(a===lastWorking?-1:0)-(b===lastWorking?-1:0));
-  for(const i of order){
-    const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),timeoutMs||25000);
-    try{
-      const r=await fetch(P[i].fn(url),{signal:ctl.signal,credentials:"omit",redirect:"follow"});
-      clearTimeout(t);
-      if(!r.ok)throw new Error("HTTP "+r.status);
-      const blob=await r.blob();
-      lastWorking=i;
-      return{blob,type:r.headers.get("content-type")||blob.type||"",via:P[i].name,finalUrl:r.url||url};
-    }catch(e){clearTimeout(t);err=e}
-  }
-  throw err||new Error("fetch failed");
+function rememberedRoute(){try{return localStorage.getItem("pvRoute")||""}catch(e){return""}}
+function rememberRoute(id){try{localStorage.setItem("pvRoute",id)}catch(e){}}
+function looksLikeHtml(text,type){
+  if(/text\/html|application\/xhtml/i.test(type||""))return true;
+  const t=String(text||"").slice(0,4096).trim().toLowerCase();
+  if(!t||t[0]==="{"||t[0]==="[")return false;
+  return t.startsWith("<!doctype html")||t.startsWith("<html")||t.startsWith("<head")||t.startsWith("<body")||/<html[\s>]/.test(t)||/<body[\s>]/.test(t);
 }
-async function fetchText(url){const r=await fetchRaw(url);return{text:await r.blob.text(),via:r.via,finalUrl:r.finalUrl}}
+/* Race every route in parallel: first valid response wins, losers aborted.
+   The route that worked last time starts immediately; fallbacks join after a
+   short stagger so a healthy remembered route is not hammered by proxies.
+   opts: {timeoutMs, signal, validate(blob,type)->Promise<bool>} */
+function fetchRaw(url,opts){
+  opts=typeof opts==="number"?{timeoutMs:opts}:(opts||{});
+  const timeoutMs=opts.timeoutMs||12000;
+  const P=proxyList(url),pref=rememberedRoute(),t0=performance.now();
+  const hasPref=P.some(r=>r.id===pref);
+  return new Promise((resolve,reject)=>{
+    let settled=false,failed=0,lastErr=null;
+    const ctls=[],timers=[];
+    const cleanup=()=>{timers.forEach(clearTimeout);ctls.forEach(c=>{try{c.abort()}catch(e){}})};
+    const fail=e=>{if(settled)return;lastErr=e;if(++failed>=P.length){settled=true;cleanup();reject(lastErr||new Error("fetch failed"))}};
+    if(opts.signal){
+      if(opts.signal.aborted)return reject(new Error("cancelled"));
+      opts.signal.addEventListener("abort",()=>{if(!settled){settled=true;cleanup();reject(new Error("cancelled"))}},{once:true});
+    }
+    P.forEach(route=>{
+      const delay=hasPref&&route.id!==pref?350:0;
+      timers.push(setTimeout(async()=>{
+        if(settled)return;
+        const ctl=new AbortController();ctls.push(ctl);
+        const killer=setTimeout(()=>ctl.abort(),timeoutMs);timers.push(killer);
+        try{
+          const r=await fetch(route.fn(url),{signal:ctl.signal,credentials:"omit",redirect:"follow"});
+          if(!r.ok)throw new Error(route.name+" HTTP "+r.status);
+          const blob=await r.blob();
+          const type=r.headers.get("content-type")||blob.type||"";
+          if(opts.validate&&!(await opts.validate(blob,type)))throw new Error(route.name+" returned non-HTML");
+          if(settled)return;
+          settled=true;cleanup();rememberRoute(route.id);
+          resolve({blob,type,via:route.name,route:route.id,finalUrl:r.url||url,ms:Math.round(performance.now()-t0)});
+        }catch(e){clearTimeout(killer);fail(e)}
+      },delay));
+    });
+  });
+}
+async function fetchText(url,opts){
+  opts=Object.assign({},opts);
+  if(opts.html){const v=opts.validate;opts.validate=async(blob,type)=>{
+    const text=await blob.text();
+    if(!looksLikeHtml(text,type))return false;
+    return v?v(blob,type):true;
+  }}
+  const r=await fetchRaw(url,opts);
+  return{text:await r.blob.text(),via:r.via,route:r.route,finalUrl:r.finalUrl,ms:r.ms};
+}
+async function fetchPageCached(url,opts){
+  const hit=htmlCache.get(url);
+  if(hit)return Object.assign({},hit,{cached:true,ms:0});
+  const r=await fetchText(url,Object.assign({html:true,timeoutMs:12000},opts||{}));
+  htmlCache.set(url,{text:r.text,via:r.via,finalUrl:r.finalUrl,at:Date.now()});
+  return r;
+}
 
 /* ---------- viewer + capture bridge ----------
    The preview iframe is sandboxed with an opaque origin, so the parent cannot
@@ -390,27 +437,52 @@ function prep(html,url){
   const inj='<base href="'+url.replace(/"/g,"&quot;")+'">'+vp+BRIDGE.replace("<script>","<script data-pv-bridge>");
   return /<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+inj):inj+html;
 }
-let loadSeq=0;
+let loadSeq=0,loadCtl=null,spinTimer=null;
+function spinOff(seq){if(seq===loadSeq){clearTimeout(spinTimer);$("#spin").classList.remove("on")}}
+$("#fr").addEventListener("load",()=>{clearTimeout(spinTimer);$("#spin").classList.remove("on")});
 async function load(url){
   if(!url){log("Invalid URL",1);return}
-  cur=url;$("#url").value=url;$("#empty").style.display="none";$("#spin").classList.add("on");
-  const seq=++loadSeq;
-  try{
-    if(mode==="live"){
-      curRendered=false;$("#fr").removeAttribute("srcdoc");$("#fr").src=url;
-      log("Live iframe → "+url+" (blank if the site forbids framing; Rendered mode fixes that)");
-    }else{
-      log("Fetching "+url+" …");
-      const r=await fetchText(url);
+  const seq=++loadSeq,t0=performance.now();
+  if(loadCtl)loadCtl.abort(); /* cancel stale preview fetch */
+  loadCtl=new AbortController();
+  cur=url;$("#url").value=url;$("#empty").style.display="none";
+  $("#spin").classList.add("on");clearTimeout(spinTimer);
+  spinTimer=setTimeout(()=>spinOff(seq),8000); /* hard cap: spinner never hangs */
+  const fr=$("#fr");
+  const goLive=why=>{
+    curRendered=false;fr.removeAttribute("srcdoc");fr.src=url;
+    log("Live preview → "+url+(why?" ("+why+")":"")+" · "+Math.round(performance.now()-t0)+" ms");
+  };
+  if(mode==="live"){goLive("blank only if the site forbids framing");return}
+  if(mode==="auto"){
+    goLive("opening instantly while exact capture races in background");
+    try{
+      const r=await fetchPageCached(url,{timeoutMs:6000,signal:loadCtl.signal});
       if(seq!==loadSeq)return;
-      curRendered=true;$("#fr").removeAttribute("src");$("#fr").srcdoc=prep(r.text,url);
-      log("Rendered "+Math.round(r.text.length/1024)+" KB via "+r.via);
+      curRendered=true;fr.removeAttribute("src");fr.srcdoc=prep(r.text,url);
+      spinOff(seq);
+      log("Rendered exact ready via "+r.via+(r.cached?" (cached)":"")+" · "+Math.round(performance.now()-t0)+" ms — download capture armed");
+    }catch(e){
+      if(seq!==loadSeq||e.message==="cancelled")return;
+      spinOff(seq);
+      log("Exact fetch unavailable ("+e.message+") — keeping fast live preview. Download will retry routes / use bookmarklet if needed.",1);
     }
-  }catch(e){
-    curRendered=false;
-    log("Load failed: "+e.message+(C.isLocalUrl(url)?" — is your local server running? If the browser blocked private-network access, use the Exact Capture bookmarklet on the localhost page.":" — try Live mode or a custom proxy."),1);
+    return;
   }
-  setTimeout(()=>$("#spin").classList.remove("on"),700);
+  /* explicit Rendered mode: race routes (6s), fall back to live instead of blank */
+  log("Fetching rendered "+url+" (all routes racing) …");
+  try{
+    const r=await fetchPageCached(url,{timeoutMs:6000,signal:loadCtl.signal});
+    if(seq!==loadSeq)return;
+    curRendered=true;fr.removeAttribute("src");fr.srcdoc=prep(r.text,url);
+    spinOff(seq);
+    log("Rendered "+Math.round(r.text.length/1024)+" KB via "+r.via+(r.cached?" (cached)":"")+" · "+Math.round(performance.now()-t0)+" ms");
+  }catch(e){
+    if(seq!==loadSeq||e.message==="cancelled")return;
+    log("Rendered fetch failed ("+e.message+"), showing live preview instead."+(C.isLocalUrl(url)?" Local server running? Bookmarklet route always works on localhost.":""),1);
+    goLive("fallback");
+    spinOff(seq);
+  }
 }
 $("#go").onclick=()=>load(C.norm($("#url").value));
 $("#url").onkeydown=e=>{if(e.key==="Enter")load(C.norm($("#url").value))};
@@ -432,7 +504,7 @@ function captureRendered(timeoutMs){
   });
 }
 async function ensureRendered(url){
-  if(cur!==url||!curRendered||mode!=="render"){
+  if(cur!==url||!curRendered){
     mode="render";[...$("#modes").children].forEach(x=>x.classList.toggle("on",x.dataset.m==="render"));
     await load(url);
     await sleep(1200);
@@ -739,7 +811,7 @@ class Downloader{
   report(sourceUrl,engineUsed){
     const list=[...this.entries.values()];
     return{
-      tool:"PocketView",version:"2.0.0",source:sourceUrl,engine:engineUsed,output,
+      tool:"PocketView",version:"2.0.1",source:sourceUrl,engine:engineUsed,output,
       capturedAt:new Date().toISOString(),
       assetsTotal:list.length,
       assetsOk:list.filter(e=>e.status==="ok").length,
@@ -759,6 +831,18 @@ function saveBlob(blob,name){
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
+let jszipPromise=null;
+function ensureJSZip(){
+  if(typeof JSZip!=="undefined")return Promise.resolve();
+  if(!jszipPromise)jszipPromise=new Promise((resolve,reject)=>{
+    const sc=document.createElement("script");
+    sc.src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+    sc.onload=()=>typeof JSZip!=="undefined"?resolve():reject(new Error("JSZip failed to initialise"));
+    sc.onerror=()=>{jszipPromise=null;reject(new Error("JSZip library did not load (offline?). Single-file HTML mode still works."))};
+    document.head.appendChild(sc);
+  });
+  return jszipPromise;
+}
 async function assemble(dl,doc,base,engineUsed){
   const host=new URL(base).hostname.replace(/^www\./,"")||"site";
   const html=await dl.rewriteDoc(doc,base,"");
@@ -768,7 +852,7 @@ async function assemble(dl,doc,base,engineUsed){
     saveBlob(blob,host+"-landing-exact.html");
     return{rep,size:blob.size,name:host+"-landing-exact.html"};
   }
-  if(typeof JSZip==="undefined")throw new Error("JSZip library did not load (offline?). Single-file HTML mode still works.");
+  await ensureJSZip(); /* lazy: ZIP library never blocks preview */
   const zip=new JSZip();
   zip.file("index.html",html);
   for(const e of dl.entries.values()){
@@ -817,9 +901,9 @@ async function download(){
     }
     if(!html){
       log("Source engine: fetching "+base+" …");
-      const r=await fetchText(base);
+      const r=await fetchPageCached(base);
       html=r.text;engineUsed="source";
-      log("Fetched "+Math.round(html.length/1024)+" KB via "+r.via);
+      log("Fetched "+Math.round(html.length/1024)+" KB via "+r.via+(r.cached?" (cached from preview, no refetch)":" · "+r.ms+" ms"));
     }
     const doc=new DOMParser().parseFromString(html,"text/html");
     const dl=new Downloader(base,opts());
@@ -991,7 +1075,7 @@ function pvBookmarklet(){
         var sv=styled[f].getAttribute("style")||"";
         if(sv.indexOf("url(")>-1)styled[f].setAttribute("style",await cssInline(sv,location.href));
       }
-      var html="<!DOCTYPE html>\n<!-- PocketView Exact Capture v2.0.0 from "+location.href+" -->\n"+clone.outerHTML;
+      var html="<!DOCTYPE html>\n<!-- PocketView Exact Capture v2.0.1 from "+location.href+" -->\n"+clone.outerHTML;
       var blob=new Blob([html],{type:"text/html"});
       var aEl=document.createElement("a");
       aEl.href=URL.createObjectURL(blob);
@@ -1012,7 +1096,7 @@ $("#bmCopy").onclick=async()=>{
   try{await navigator.clipboard.writeText(bmCode);log("Bookmarklet code copied — create a bookmark and paste it as the URL.")}
   catch(e){log("Copy failed: "+e.message,1)}
 };
-log("PocketView v2.0.0 ready. Paste a URL, preview it, then download the exact landing page.");
+log("PocketView v2.0.1 ready. Paste a URL, preview it, then download the exact landing page.");
 </script>
 </body>
 </html>
